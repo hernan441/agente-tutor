@@ -116,6 +116,20 @@ def huella(texto: str) -> str:
     return hashlib.sha1(" ".join(palabras).encode()).hexdigest() if len(palabras) >= 8 else ""
 
 
+UMBRAL_COPIA = 0.90     # similitud entre textos de dos alumnos a partir de la cual se marca (lo decide el docente)
+MIN_PALABRAS_COPIA = 25
+
+
+def similitud(a: str, b: str) -> float:
+    """Parecido entre dos textos (0 a 1), palabra por palabra. Con textos cortos devuelve 0."""
+    import difflib
+    pa = re.findall(r"[a-z0-9]+", _sin_tildes(a or ""))
+    pb = re.findall(r"[a-z0-9]+", _sin_tildes(b or ""))
+    if len(pa) < MIN_PALABRAS_COPIA or len(pb) < MIN_PALABRAS_COPIA:
+        return 0.0
+    return difflib.SequenceMatcher(None, pa, pb, autojunk=False).ratio()
+
+
 # ---------------- 2. anti-inundación + marcado de entregas ----------------
 
 def _flags(fila) -> list:
@@ -177,6 +191,16 @@ def revisar_entregas(cfg, con, unidad_codigo: str) -> dict:
                     else:
                         flags.append(f"texto_identico_a:{otra['mail']}")
                         stats["texto_identico"] += 1
+                    break
+        # copia casi textual de un compañero (misma actividad)
+        if not motivo and not any(x.startswith("texto_identico_a:") for x in flags):
+            for otra in con.execute("""SELECT mail, respuesta FROM entregas WHERE unidad=? AND actividad=? AND mail != ?
+                                       AND estado != 'cuarentena' AND id < ?""", (f["unidad"], f["actividad"], mail, eid)):
+                sim = similitud(f["respuesta"], otra["respuesta"])
+                if sim >= UMBRAL_COPIA:
+                    flags = [x for x in flags if not x.startswith("texto_parecido_a:")]
+                    flags.append(f"texto_parecido_a:{otra['mail']}:{round(sim * 100)}")
+                    stats["texto_parecido"] = stats.get("texto_parecido", 0) + 1
                     break
         if motivo and not liberada:
             _guardar(con, eid, "cuarentena", flags, motivo)

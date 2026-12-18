@@ -84,7 +84,7 @@ def _entrega(con, mail, act, ts, texto):
 
 def test_exceso_por_actividad_y_rafaga(cfg, con, unidad):
     cfg.max_iteraciones = 3
-    con.execute("INSERT INTO alumnos VALUES ('ana@ejemplo.edu','Ana','Paz','6A','2026-03-01')")
+    con.execute("INSERT INTO alumnos (mail, nombre, apellido, curso, inscripto_en) VALUES ('ana@ejemplo.edu','Ana','Paz','6A','2026-03-01')")
     for i in range(5):
         _entrega(con, "ana@ejemplo.edu", "A1", f"2026-11-10 10:{i * 5:02d}:00", f"respuesta distinta numero {i} " * 3)
     for i in range(8):
@@ -98,7 +98,7 @@ def test_exceso_por_actividad_y_rafaga(cfg, con, unidad):
 
 
 def test_recorte_de_respuesta(cfg, con, unidad):
-    con.execute("INSERT INTO alumnos VALUES ('ana@ejemplo.edu','Ana','Paz','6A','2026-03-01')")
+    con.execute("INSERT INTO alumnos (mail, nombre, apellido, curso, inscripto_en) VALUES ('ana@ejemplo.edu','Ana','Paz','6A','2026-03-01')")
     _entrega(con, "ana@ejemplo.edu", "A1", "2026-11-10 10:00:00", "palabra " * 3000)
     con.commit()
     seguridad.revisar_entregas(cfg, con, unidad.codigo)

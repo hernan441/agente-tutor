@@ -94,6 +94,8 @@ python3 -m venv venv && venv/bin/pip install -r requirements.txt
 ./tutor.sh liberar 12                     # saca la entrega #12 de cuarentena
 ./tutor.sh metricas                       # costo, latencia, router, calidad
 ./tutor.sh evaluar-agente                 # coincidencia con los niveles del docente (evals/casos.csv)
+./tutor.sh baja ana.paz@ejemplo.edu          # deja el curso: sin trabajos ni recordatorios (sus notas quedan)
+./tutor.sh planilla-anual                 # planilla del ciclo: resumen por alumno + una hoja por unidad
 ./tutor.sh purgar --ciclo 2026 --anonimizar --confirmar   # retención de datos
 ```
 
@@ -116,6 +118,20 @@ colega que se ignora; una consulta de una alumna que no corresponde a ninguna ac
 y otro con texto oculto en un PDF, que quedan en [REVISAR]; una entrega mínima que se resuelve por
 plantilla; y la **segunda versión** de un alumno después de la devolución), con un PDF, una foto de
 etiqueta, un esquema dibujado y un audio. Las salidas quedan en `datos_piloto/`.
+
+### Simular un ciclo lectivo completo
+
+```bash
+venv/bin/python piloto/simular_ciclo.py            # marzo-noviembre 2027, 15 alumnos ficticios, con IA
+venv/bin/python piloto/simular_ciclo.py --sin-ia   # solo el circuito (rápido, sin costo)
+```
+Genera los mails de un año (`piloto/ciclo/buzon/`) y corre el tutor "en el tiempo": cada comando usa `--hoy`
+y solo ve los mails que ya llegaron; las reentregas dependen de la nota que puso el agente. Hay 4 unidades
+(`unidades/biotecnologia-6-*`), altas y bajas, consultas, copias, entregas tardías, un intento de manipular la
+nota, adjuntos (foto, audio, PDF) y reentregas. Las salidas quedan en `datos_simulacion/` (fuera de git) y el
+registro en `piloto/ciclo/corrida.log`. Lo que encontró y cómo se corrigió: `piloto/ciclo/BITACORA_ERRORES.md`.
+`piloto/evidencias_ciclo.py` arma el informe del año, un hilo completo de un alumno, capturas del panel y un
+relato de experiencia (todo rotulado como simulación).
 
 ### Tests
 

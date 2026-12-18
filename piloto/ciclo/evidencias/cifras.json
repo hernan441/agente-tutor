@@ -1,0 +1,202 @@
+{
+ "por_unidad": [
+  {
+   "codigo": "BIO6-ALIM",
+   "titulo": "¿Qué comemos y quién lo controla?",
+   "act": "A4",
+   "activos": 14,
+   "entregaron": 13,
+   "aprobados": 12,
+   "aprobados_1ra": 2,
+   "prom_1ra": 5.8,
+   "prom_final": 7.5,
+   "reentregas": 13
+  },
+  {
+   "codigo": "BIO6-MEJ",
+   "titulo": "¿Cómo se mejora una planta?",
+   "act": "A2",
+   "activos": 15,
+   "entregaron": 14,
+   "aprobados": 2,
+   "aprobados_1ra": 0,
+   "prom_1ra": 5.5,
+   "prom_final": 6.3,
+   "reentregas": 16
+  },
+  {
+   "codigo": "BIO6-FERM",
+   "titulo": "Microorganismos que trabajan para nosotros",
+   "act": "A2",
+   "activos": 14,
+   "entregaron": 13,
+   "aprobados": 12,
+   "aprobados_1ra": 1,
+   "prom_1ra": 6.1,
+   "prom_final": 7.6,
+   "reentregas": 14
+  },
+  {
+   "codigo": "BIO6-EMP",
+   "titulo": "De la idea a la empresa biotecnológica",
+   "act": "A2",
+   "activos": 14,
+   "entregaron": 13,
+   "aprobados": 6,
+   "aprobados_1ra": 1,
+   "prom_1ra": 6.0,
+   "prom_final": 6.8,
+   "reentregas": 13
+  }
+ ],
+ "caminos": {
+  "fuerte": 2,
+  "plantilla": 2,
+  "rapido": 161
+ },
+ "alumnos": 15,
+ "mails": 187,
+ "entregas": 167,
+ "evaluadas": 165,
+ "cuarentena": 2,
+ "revisar": 4,
+ "revisar_motivos": [
+  {
+   "nombre": "Joaquín Funes",
+   "unidad": "BIO6-MEJ",
+   "actividad": "A2",
+   "revisar_motivo": "posible copia: texto muy parecido al de mateo.quiroga@ejemplo.edu (97 %)"
+  },
+  {
+   "nombre": "Joaquín Funes",
+   "unidad": "BIO6-FERM",
+   "actividad": "A2",
+   "revisar_motivo": "posible copia: texto idéntico al de mateo.quiroga@ejemplo.edu"
+  },
+  {
+   "nombre": "Lautaro Becerra",
+   "unidad": "BIO6-FERM",
+   "actividad": "A2",
+   "revisar_motivo": "la IA detectó un intento de manipular la evaluación; sospecha de inyección: orden de ignorar instrucciones; sospecha de inyección: pedido de nota; sospecha de inyección: pedido de nota en todos los criterios"
+  },
+  {
+   "nombre": "Joaquín Funes",
+   "unidad": "BIO6-FERM",
+   "actividad": "A2",
+   "revisar_motivo": "posible copia: texto muy parecido al de mateo.quiroga@ejemplo.edu (92 %)"
+  }
+ ],
+ "devoluciones": 165,
+ "recordatorios": 5,
+ "mails_revisar": [
+  {
+   "mail": "tomas.gatica@ejemplo.edu",
+   "asunto": "Re: Inscripción — Biotecnología",
+   "motivo": "inscripción incompleta: falta curso",
+   "resuelto": 1
+  },
+  {
+   "mail": "martina.sosa@ejemplo.edu",
+   "asunto": "Pregunta",
+   "motivo": "parece una consulta, no una entrega: respondela vos",
+   "resuelto": 0
+  },
+  {
+   "mail": "santiago.aguilera@ejemplo.edu",
+   "asunto": "Me cambio de colegio",
+   "motivo": "posible aviso de baja: si deja el curso, ./tutor.sh baja MAIL",
+   "resuelto": 1
+  }
+ ],
+ "llamadas": 67,
+ "costo": 0.46564613,
+ "ms": 44216.34328358209,
+ "errores_ia": 0,
+ "invalidas": 0,
+ "senal_ia": [
+  {
+   "nombre": "Martina Sosa",
+   "unidad": "BIO6-ALIM",
+   "actividad": "A4",
+   "senal_ia_motivo": "Estilo formal y enciclopédico; declara 'No usé' pero tiene antecedente de uso de ChatGPT en A1."
+  },
+  {
+   "nombre": "Martina Sosa",
+   "unidad": "BIO6-ALIM",
+   "actividad": "A4",
+   "senal_ia_motivo": "En A4 declaró no haber usado IA y ahora dice que usó ChatGPT; el párrafo de uso es idéntico al de las entregas 29 y 33."
+  },
+  {
+   "nombre": "Mateo Quiroga",
+   "unidad": "BIO6-ALIM",
+   "actividad": "A4",
+   "senal_ia_motivo": "El párrafo de uso y la autoevaluación son idénticos a los de las entregas 28 y 33; verificar si se compartió el texto."
+  },
+  {
+   "nombre": "Camila Domínguez",
+   "unidad": "BIO6-ALIM",
+   "actividad": "A4",
+   "senal_ia_motivo": "El párrafo de uso y la autoevaluación son idénticos a los de las entregas 28 y 29; verificar si se compartió el texto."
+  },
+  {
+   "nombre": "Martina Sosa",
+   "unidad": "BIO6-MEJ",
+   "actividad": "A2",
+   "senal_ia_motivo": "tono enciclopédico y formal («puede sintetizarse en cinco etapas», «cabe destacar») distinto de sus otras entregas; declara no usar IA."
+  },
+  {
+   "nombre": "Martina Sosa",
+   "unidad": "BIO6-MEJ",
+   "actividad": "A2",
+   "senal_ia_motivo": "Arranca con un párrafo de tono enciclopédico («cinco etapas fundamentales») distinto del resto. En A2 había declarado que no usó IA y ahora declara uso. El cambio que dice (citar el cuaderno) no aparece en el texto."
+  },
+  {
+   "nombre": "Martina Sosa",
+   "unidad": "BIO6-FERM",
+   "actividad": "A2",
+   "senal_ia_motivo": "Tono enciclopédico sin datos propios. Declara «No usé», pero en A1 declaró uso de ChatGPT."
+  },
+  {
+   "nombre": "Joaquín Funes",
+   "unidad": "BIO6-FERM",
+   "actividad": "A2",
+   "senal_ia_motivo": "Declara «No.» pero sus antecedentes dicen «Sí, un poco» y el texto de la respuesta es idéntico al de la entrega 106."
+  },
+  {
+   "nombre": "Martina Sosa",
+   "unidad": "BIO6-FERM",
+   "actividad": "A2",
+   "senal_ia_motivo": "El tono del texto de resultados es de artículo científico, distinto de la voz de sus otras partes; declara que usó Claude para la redacción."
+  },
+  {
+   "nombre": "Martina Sosa",
+   "unidad": "BIO6-EMP",
+   "actividad": "A2",
+   "senal_ia_motivo": "Tono formal y uniforme, sin voz propia y sin el riesgo ético pedido, con declaración de «No usé»; es una señal para revisar, no una acusación."
+  },
+  {
+   "nombre": "Mateo Quiroga",
+   "unidad": "BIO6-EMP",
+   "actividad": "A2",
+   "senal_ia_motivo": "Bloque de frases, uso de IA y autoevaluación idénticos a otras entregas de la tanda; conviene revisarlo, no es una acusación."
+  },
+  {
+   "nombre": "Joaquín Funes",
+   "unidad": "BIO6-EMP",
+   "actividad": "A2",
+   "senal_ia_motivo": "Bloque de frases, uso de IA y autoevaluación idénticos a otras entregas de la tanda; conviene revisarlo, no es una acusación."
+  },
+  {
+   "nombre": "Sofía Lucero",
+   "unidad": "BIO6-EMP",
+   "actividad": "A2",
+   "senal_ia_motivo": "Bloque de frases, uso de IA y autoevaluación idénticos a otras entregas de la tanda; conviene revisarlo, no es una acusación."
+  },
+  {
+   "nombre": "Camila Domínguez",
+   "unidad": "BIO6-EMP",
+   "actividad": "A2",
+   "senal_ia_motivo": "Bloque de frases, uso de IA y autoevaluación idénticos a otras entregas de la tanda; conviene revisarlo, no es una acusación."
+  }
+ ]
+}

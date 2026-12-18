@@ -8,10 +8,12 @@ PLAZO_HORAS = 48
 def faltantes(con, unidad, hoy: datetime) -> list:
     """Inscriptos que no entregaron una actividad que ya vence: pasaron PLAZO_HORAS desde que el
     docente la asignó a su curso (./tutor.sh asignar) o, si no se registró, desde la primera
-    entrega de cualquier compañero."""
+    entrega de cualquier compañero. No cuentan los dados de baja ni las actividades asignadas
+    antes de que el alumno se inscribiera."""
     cursos = unidad.cursos or [r["curso"] for r in con.execute("SELECT DISTINCT curso FROM alumnos")]
     marcas = ",".join("?" * len(cursos))
-    alumnos = con.execute(f"SELECT * FROM alumnos WHERE curso IN ({marcas}) ORDER BY apellido", cursos).fetchall()
+    alumnos = con.execute(f"SELECT * FROM alumnos WHERE curso IN ({marcas}) AND baja IS NULL ORDER BY apellido",
+                          cursos).fetchall()
     inicio = {}
     for act, primera in con.execute(
             "SELECT actividad, MIN(marca_temporal) FROM entregas WHERE unidad=? GROUP BY actividad", (unidad.codigo,)):
@@ -24,6 +26,8 @@ def faltantes(con, unidad, hoy: datetime) -> list:
             desde = inicio.get((act, a["curso"])) or inicio.get((act, None))
             if not desde or hoy - datetime.fromisoformat(desde) < timedelta(hours=PLAZO_HORAS):
                 continue
+            if (a["inscripto_en"] or "") > desde:
+                continue  # se inscribió después: el mail del trabajo nunca le llegó
             if not con.execute("SELECT 1 FROM entregas WHERE mail=? AND unidad=? AND actividad=?",
                                (a["mail"], unidad.codigo, act)).fetchone():
                 out.append({"mail": a["mail"], "nombre": a["nombre"], "apellido": a["apellido"], "actividad": act})

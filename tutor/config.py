@@ -50,6 +50,8 @@ class Config:
     # Panel web: solo estas IP de Tailscale (vacío = cualquiera con el token)
     panel_ips: list = field(default_factory=list)
     piloto: bool = False
+    buzon_piloto: Path = RAIZ / "piloto" / "buzon"   # TUTOR_BUZON lo cambia (simulaciones)
+    hoy: object = None                    # --hoy: en piloto, solo se leen los mails hasta esa fecha
     extra: dict = field(default_factory=dict)
 
     @property
@@ -82,7 +84,7 @@ def cargar(piloto: bool = False) -> Config:
                     cfg.max_iteraciones = v
                 elif k == "datos":
                     cfg.datos = (RAIZ / v).resolve()
-                elif hasattr(cfg, k) and k not in ("unidades", "plantillas", "raiz", "extra"):
+                elif hasattr(cfg, k) and k not in ("unidades", "plantillas", "raiz", "extra", "buzon_piloto", "hoy"):
                     setattr(cfg, k, v)
                 else:
                     cfg.extra[k] = v
@@ -92,6 +94,8 @@ def cargar(piloto: bool = False) -> Config:
         cfg.datos = RAIZ / "datos_piloto"
         cfg.dominios_permitidos = ["ejemplo.edu"]  # los alumnos ficticios del piloto
         cfg.nomina = ""
+    if os.environ.get("TUTOR_BUZON"):
+        cfg.buzon_piloto = Path(os.environ["TUTOR_BUZON"])
     if os.environ.get("TUTOR_DATOS"):
         cfg.datos = Path(os.environ["TUTOR_DATOS"])
     cfg.datos.mkdir(parents=True, exist_ok=True, mode=0o700)

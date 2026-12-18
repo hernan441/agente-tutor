@@ -183,7 +183,7 @@ def resumen(cfg) -> dict:
     out = {
         "piloto": cfg.piloto,
         "cuenta": cfg.cuenta,
-        "inscriptos": {r["curso"]: r["n"] for r in con.execute("SELECT curso, COUNT(*) n FROM alumnos GROUP BY curso ORDER BY curso")},
+        "inscriptos": {r["curso"]: r["n"] for r in con.execute("SELECT curso, COUNT(*) n FROM alumnos WHERE baja IS NULL GROUP BY curso ORDER BY curso")},
         "entregas": q("SELECT COUNT(*) FROM entregas"),
         "sin_procesar": q("SELECT COUNT(*) FROM entregas WHERE procesada=0 AND estado='ok'"),
         "cuarentena": q("SELECT COUNT(*) FROM entregas WHERE estado='cuarentena'"),

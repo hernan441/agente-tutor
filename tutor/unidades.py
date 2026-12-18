@@ -31,6 +31,25 @@ class Unidad:
     tono: str = ""
     firma: str = ""
     sin_nota: list = field(default_factory=list)  # actividades que no llevan nota
+    minimos: dict = field(default_factory=dict)   # A4 -> {"C3": "Logrado", "C1": "En desarrollo"} (mínimo para aprobar)
+
+
+MINIMO_RE = re.compile(r"M[íi]nimo para aprobar (?:la |las )?((?:A\d+(?:\s*,\s*|\s+y\s+)?)+)[^:\n]*:\**\s*(.+)", re.I)
+REQUISITO_RE = re.compile(r"(Destacado|Logrado|En desarrollo|Inicial) en ((?:C\d+(?:\s*,\s*|\s+y\s+)?)+)", re.I)
+
+
+def leer_minimos(parametros: str) -> dict:
+    """«Mínimo para aprobar la A4: Logrado en C3 y al menos En desarrollo en C1 y C2.» → {"A4": {...}}"""
+    out = {}
+    for m in MINIMO_RE.finditer(parametros):
+        req = {}
+        for r in REQUISITO_RE.finditer(m.group(2)):
+            nivel = next(n for n in NIVELES if n.lower() == r.group(1).lower())
+            for c in re.findall(r"C\d+", r.group(2)):
+                req[c] = nivel
+        for a in re.findall(r"A\d+", m.group(1)):
+            out[a] = req
+    return out
 
 
 def _campo(texto: str, etiqueta: str) -> str:
@@ -71,6 +90,7 @@ def leer(carpeta: Path) -> Unidad:
         u.rubrica[cod] = {"nombre": nombre.strip(), "niveles": dict(zip(NIVELES, (d.strip() for d in descs)))}
     u.parametros = next((s for s in secciones if s.startswith("6.")), "").partition("\n")[2].strip()
     u.tono = _campo(u.parametros, "Tono de la devolución")
+    u.minimos = leer_minimos(u.parametros)
     fm = re.search(r'Firma:\s*"([^"]+)"', u.tono) or re.search(r"Firma:\s*(.+)", u.tono)
     u.firma = fm.group(1).strip().rstrip(".") if fm else "La cátedra"
     if "no lleva nota" in u.parametros.lower():

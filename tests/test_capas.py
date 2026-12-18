@@ -92,7 +92,7 @@ def _falsa_ia(llamadas):
 def test_motor_router_cache_y_llamadas(cfg, con, unidad, monkeypatch):
     llamadas = []
     monkeypatch.setattr(ia, "evaluar", _falsa_ia(llamadas))
-    con.execute("INSERT INTO alumnos VALUES ('a@ejemplo.edu','Ana','P','6A','x'), ('b@ejemplo.edu','Beto','Q','6A','x'), ('c@ejemplo.edu','Ceci','R','6A','x')")
+    con.execute("INSERT INTO alumnos (mail, nombre, apellido, curso, inscripto_en) VALUES ('a@ejemplo.edu','Ana','P','6A','x'), ('b@ejemplo.edu','Beto','Q','6A','x'), ('c@ejemplo.edu','Ceci','R','6A','x')")
     texto = "Elegí la leche. Sé que tiene RNPA y supongo que el cacao no es transgénico, no sé quién controla."
     for i, (m, t) in enumerate([("a@ejemplo.edu", texto), ("b@ejemplo.edu", "ok"), ("c@ejemplo.edu", texto)]):
         con.execute("INSERT INTO entregas (marca_temporal, mail, nombre, unidad, actividad, respuesta) VALUES (?,?,?,?,?,?)",
@@ -124,7 +124,7 @@ def test_invalida_en_rapido_reintenta_en_fuerte(cfg, con, unidad, monkeypatch):
         return buena(cfg_, paquetes, modelo)
 
     monkeypatch.setattr(ia, "evaluar", mala_primero)
-    con.execute("INSERT INTO alumnos VALUES ('a@ejemplo.edu','Ana','P','6A','x')")
+    con.execute("INSERT INTO alumnos (mail, nombre, apellido, curso, inscripto_en) VALUES ('a@ejemplo.edu','Ana','P','6A','x')")
     con.execute("INSERT INTO entregas (marca_temporal, mail, nombre, unidad, actividad, respuesta) VALUES (?,?,?,?,?,?)",
                 ("2026-11-10 10:00:00", "a@ejemplo.edu", "Ana", "BIO6-ALIM", "A1", "una respuesta de varias palabras sobre la leche"))
     con.commit()

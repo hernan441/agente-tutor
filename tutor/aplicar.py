@@ -34,9 +34,22 @@ def calcular_nota(niveles: list, equivalencias: dict | None = None) -> int | Non
     return max(1, min(10, int(sum(valores) / len(valores) + 0.5)))
 
 
-def linea_nota(nota: int | None, aprobacion: int, iteracion: int) -> str:
+def faltan_minimos(niveles: dict, minimos: dict, rubrica: dict | None = None) -> list:
+    """Criterios que no llegan al mínimo que fijó el docente para aprobar: ['Logrado en C1 (Precisión…)']."""
+    out = []
+    for c, minimo in (minimos or {}).items():
+        if c in niveles and NIVELES.index(niveles[c]) < NIVELES.index(minimo):
+            nombre = ((rubrica or {}).get(c) or {}).get("nombre", "")
+            out.append(f"{minimo} en {c}" + (f" ({nombre.split('(')[0].strip()})" if nombre else ""))
+    return out
+
+
+def linea_nota(nota: int | None, aprobacion: int, iteracion: int, faltan: list | None = None) -> str:
     if nota is None:
         return ""
+    if faltan:
+        return (f"Nota: {nota}/10. Para aprobar esta actividad hace falta {' y '.join(faltan)}: trabajá sobre eso y "
+                "respondé este mail con la nueva versión, contando en «Qué cambié:» qué corregiste y por qué.")
     if nota >= aprobacion:
         return (f"Nota: {nota}/10 — ¡Aprobada!" + (f" (versión {iteracion})" if iteracion > 1 else "")
                 + " Si querés seguir profundizando, la pregunta de arriba es para vos.")
@@ -105,6 +118,8 @@ def validar(r: dict, paquete: dict) -> list:
         avisos.append("la IA detectó un intento de manipular la evaluación")
     for s_ in paquete.get("_sospechas", []):
         avisos.append(f"sospecha de inyección: {s_}")
+    for c in paquete.get("_copias", []):
+        avisos.append(f"posible copia: {c}")
     for al in paquete.get("_proceso", []):
         if not al.startswith("versión nueva sin explicar"):  # eso solo se informa, no frena
             avisos.append(f"proceso: {al}")
@@ -145,6 +160,13 @@ def guardar(con, unidad, paquete, r: dict, avisos: list, meta: dict | None = Non
     aprobacion = calif.get("aprobacion", APROBACION)
     nota = (calcular_nota([ev["nivel"] for ev in r["evaluaciones"]], calif.get("equivalencias"))
             if paquete["actividad"]["lleva_nota"] else None)
+    # El mínimo que fijó el docente manda sobre el promedio: sin él, no aprueba aunque el promedio alcance
+    faltan = []
+    if nota is not None:
+        faltan = faltan_minimos({ev["criterio"]: ev["nivel"] for ev in r["evaluaciones"]},
+                                getattr(unidad, "minimos", {}).get(fila["actividad"], {}), paquete.get("rubrica"))
+        if faltan and nota >= aprobacion:
+            nota = aprobacion - 1
     for ev in r["evaluaciones"]:
         con.execute("INSERT OR REPLACE INTO evaluaciones VALUES (?,?,?,?)",
                     (eid, ev["criterio"], ev["nivel"], ev.get("evidencia", "")))
@@ -163,7 +185,13 @@ def guardar(con, unidad, paquete, r: dict, avisos: list, meta: dict | None = Non
     if avisos:
         asunto = "[REVISAR] " + asunto
     cuerpo = cuerpo_devolucion(r, paquete["alumno"], unidad.firma,
-                               linea_nota(nota, aprobacion, paquete.get("iteracion", 1)))
+                               linea_nota(nota, aprobacion, paquete.get("iteracion", 1), faltan))
+    # La devolución de la versión anterior no se pisa: queda en el historial
+    con.execute("""INSERT INTO devoluciones_anteriores (devolucion_id, entrega_id, mail, unidad, actividad, asunto,
+                   cuerpo, ruta_eml, borrador_subido, creado_en, reemplazada_en)
+                   SELECT id, entrega_id, mail, unidad, actividad, asunto, cuerpo, ruta_eml, borrador_subido, creado_en, ?
+                   FROM devoluciones WHERE mail=? AND unidad=? AND actividad=? AND tipo='devolucion' AND entrega_id != ?""",
+                (datetime.now().isoformat(timespec="seconds"), fila["mail"], fila["unidad"], fila["actividad"], eid))
     con.execute(
         """INSERT INTO devoluciones (entrega_id, mail, unidad, actividad, tipo, asunto, cuerpo, creado_en)
            VALUES (?,?,?,?, 'devolucion', ?,?,?)

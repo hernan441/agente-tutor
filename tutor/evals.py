@@ -67,7 +67,7 @@ def correr(cfg, ruta_casos: Path, modelo: str | None = None) -> Path:
     mapa = {}
     for c in casos:
         mail = f"caso{c['caso_id']}@eval.local"
-        con.execute("INSERT OR IGNORE INTO alumnos VALUES (?,?,?,?,?)", (mail, c.get("nombre") or "Alumno", "Eval", "eval", "2026-01-01"))
+        con.execute("INSERT OR IGNORE INTO alumnos (mail, nombre, apellido, curso, inscripto_en) VALUES (?,?,?,?,?)", (mail, c.get("nombre") or "Alumno", "Eval", "eval", "2026-01-01"))
         cur = con.execute("""INSERT INTO entregas (marca_temporal, mail, nombre, unidad, actividad, respuesta, uso_ia, autoevaluacion)
                              VALUES (?,?,?,?,?,?,?,?)""",
                           (f"2026-01-01 00:00:{int(c['caso_id']) % 60:02d}", mail, c.get("nombre") or "Alumno",

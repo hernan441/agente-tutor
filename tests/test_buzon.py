@@ -113,7 +113,7 @@ def test_entrega_sin_codigo_va_a_la_ultima_asignada(cfg, con, us):
     _inscribir(con, cfg, us)
     con.execute("INSERT INTO asignaciones (unidad, actividad, curso, asunto, message_id, fecha) VALUES "
                 "('BIO6-ALIM','A1','6A','a',NULL,'2026-11-01 10:00:00'), ('BIO6-ALIM','A4','6A','b',NULL,'2026-11-10 10:00:00')")
-    buzon.procesar(cfg, con, mail("ana@ejemplo.edu", "mi trabajo", "texto"), us, sync)
+    buzon.procesar(cfg, con, mail("ana@ejemplo.edu", "mi trabajo", "Mi respuesta de la actividad.\nIA: no usé.\nAutoevaluación: entendí casi todo."), us, sync)
     assert con.execute("SELECT actividad FROM entregas").fetchone()[0] == "A4"
 
 

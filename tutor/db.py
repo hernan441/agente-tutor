@@ -127,6 +127,20 @@ CREATE TABLE IF NOT EXISTS asignaciones (
     fecha TEXT NOT NULL,
     UNIQUE (unidad, actividad, curso)
 );
+CREATE TABLE IF NOT EXISTS devoluciones_anteriores (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    devolucion_id INTEGER,
+    entrega_id INTEGER,
+    mail TEXT NOT NULL,
+    unidad TEXT NOT NULL,
+    actividad TEXT NOT NULL,
+    asunto TEXT,
+    cuerpo TEXT,
+    ruta_eml TEXT,
+    borrador_subido INTEGER,
+    creado_en TEXT,
+    reemplazada_en TEXT
+);
 CREATE TABLE IF NOT EXISTS corridas (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     inicio TEXT NOT NULL,
@@ -157,6 +171,7 @@ COLUMNAS_NUEVAS = [
     ("entregas", "pregunta", "TEXT"),                        # la pregunta que deja el alumno (C5)
     ("entregas", "cambios", "TEXT"),                         # qué cambió respecto de la versión anterior
     ("analisis", "preguntas_orales", "TEXT"),                # JSON: 2 preguntas para verificar en clase
+    ("alumnos", "baja", "TEXT"),                             # fecha en que dejó el curso (NULL = activo)
 ]
 
 
@@ -174,6 +189,20 @@ def conectar(ruta: Path) -> sqlite3.Connection:
             con.execute(f"ALTER TABLE {tabla} ADD COLUMN {col} {tipo}")
     con.commit()
     return con
+
+
+def borrar_recordatorios(con, mail: str, unidad: str | None = None, actividad: str | None = None) -> int:
+    """Saca los recordatorios que todavía no se subieron (ya entregó, o se dio de baja)."""
+    sql, args = "SELECT id, ruta_eml FROM devoluciones WHERE tipo='recordatorio' AND borrador_subido=0 AND mail=?", [mail]
+    if unidad:
+        sql += " AND unidad=? AND actividad=?"
+        args += [unidad, actividad]
+    filas = con.execute(sql, args).fetchall()
+    for f in filas:
+        if f["ruta_eml"]:
+            Path(f["ruta_eml"]).unlink(missing_ok=True)
+        con.execute("DELETE FROM devoluciones WHERE id=?", (f["id"],))
+    return len(filas)
 
 
 def inscripto(con, mail: str) -> bool:

@@ -95,7 +95,7 @@ def test_version_igual_en_app_y_sw():
 def test_resumen_y_entregas(panel):
     s, r = pedir(panel[0], "/api/resumen")
     assert s == 200 and r["inscriptos"] == {"6A": 8} and r["mails_a_revisar"] == 2
-    it = r["unidades"][0]["iteraciones"]
+    it = next(u for u in r["unidades"] if u["codigo"] == "BIO6-ALIM")["iteraciones"]
     assert any("Tomás Godoy A4: 8/10 (versión 2)" in x for x in it["aprobados"])
     s, ents = pedir(panel[0], "/api/entregas?unidad=BIO6-ALIM")
     tomas = sorted([e for e in ents if e["mail"].startswith("tomas") and e["actividad"] == "A4"], key=lambda e: e["id"])

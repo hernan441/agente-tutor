@@ -61,9 +61,13 @@ def comparar(anterior: str, nueva: str, cambios: str = "", iteracion: int = 2) -
 def revisar_version(con, fila) -> list:
     """Alertas de proceso para una entrega, comparándola con la versión anterior de la misma actividad."""
     prev = con.execute(
-        """SELECT respuesta FROM entregas WHERE mail=? AND unidad=? AND actividad=? AND id<? AND estado='ok'
+        """SELECT respuesta, archivos FROM entregas WHERE mail=? AND unidad=? AND actividad=? AND id<? AND estado='ok'
            ORDER BY marca_temporal DESC, id DESC LIMIT 1""",
         (fila["mail"], fila["unidad"], fila["actividad"], fila["id"])).fetchone()
     if not prev:
         return []
-    return comparar(prev["respuesta"] or "", fila["respuesta"] or "", fila["cambios"] or "")["alertas"]
+    alertas = comparar(prev["respuesta"] or "", fila["respuesta"] or "", fila["cambios"] or "")["alertas"]
+    if (prev["archivos"] or "").strip():
+        # La versión anterior vino en un adjunto (audio, foto, PDF): el texto del mail no sirve para comparar largos.
+        alertas = [a for a in alertas if "veces más larga" not in a and not a.startswith("reescritura total")]
+    return alertas

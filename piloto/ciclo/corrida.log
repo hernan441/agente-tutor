@@ -1,0 +1,404 @@
+# Corrida de la simulación del ciclo lectivo 2027 (alumnos ficticios)
+
+## 01/03/2027 08:00 · ./tutor.sh inscripcion-borrador
+borrador de inscripción: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/borradores/inscripcion.eml
+para subirlo a tu casilla: agregá --subir (queda como borrador, no se envía)
+
+## 05/03/2027 08:00 · ./tutor.sh sync
+{'mails': {'inscripcion': 15, 'entrega': 0, 'revisar': 1, 'ignorado': 1, 'visto': 0}, 'inscripcion': {'nuevos': 14, 'rechazados': 1}, 'entregas': {'nuevas': 0, 'sin_inscripcion': 0}}
+
+## 05/03/2027 08:00 · ./tutor.sh estado
+Inscriptos por curso:
+  6A: 14
+Rechazos:
+  pedro.gomez.ficticio@gmail.com (inscripcion): dominio gmail.com no es del colegio
+
+## 08/03/2027 09:00 · ./tutor.sh asignar BIO6-ALIM A1 --curso 6A
+borrador del trabajo BIO6-ALIM A1 para 6A (14 inscriptos en copia oculta): /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/borradores/trabajos/BIO6-ALIM_A1_6A.eml
+para subirlo a tu casilla: agregá --subir (queda como borrador, no se envía)
+
+## 12/03/2027 21:00 · ./tutor.sh procesar BIO6-ALIM
+sync: {'mails': {'inscripcion': 0, 'entrega': 13, 'revisar': 1, 'ignorado': 0, 'visto': 17}, 'inscripcion': {'nuevos': 0, 'rechazados': 0}, 'entregas': {'nuevas': 13, 'sin_inscripcion': 0}}
+seguridad (sin IA): {'cuarentena': 0, 'sospecha_inyeccion': 0, 'recortadas': 0, 'texto_identico': 0}
+13 entregas para evaluar de BIO6-ALIM (máx. 60 por corrida)
+adjuntos (sin IA): {'archivos': 0, 'cache': 0, 'pdf': 0, 'docx': 0, 'texto': 0, 'imagen': 0, 'audio': 0, 'otro': 0, 'requiere_vision': 0, 'descartados': 0}
+evaluadas: 13 · caminos: {'rapido': 12, 'plantilla': 1} · fallidas: 0
+recordatorios (sin IA): 1
+legajos: 14 · informe: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/BIO6-ALIM_2027-03-12.md · planilla: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/calificaciones_BIO6-ALIM.xlsx
+modo piloto: borradores solo como .eml locales, no se sube nada
+uso IA: 4 llamadas · 36,441 tokens entrada · 32,982 salida · US$ 0.0210
+
+## 15/03/2027 21:00 · ./tutor.sh procesar BIO6-ALIM
+sync: {'mails': {'inscripcion': 0, 'entrega': 1, 'revisar': 0, 'ignorado': 0, 'visto': 31}, 'inscripcion': {'nuevos': 0, 'rechazados': 0}, 'entregas': {'nuevas': 1, 'sin_inscripcion': 0}}
+seguridad (sin IA): {'cuarentena': 0, 'sospecha_inyeccion': 0, 'recortadas': 0, 'texto_identico': 0}
+1 entregas para evaluar de BIO6-ALIM (máx. 60 por corrida)
+adjuntos (sin IA): {'archivos': 0, 'cache': 0, 'pdf': 0, 'docx': 0, 'texto': 0, 'imagen': 0, 'audio': 0, 'otro': 0, 'requiere_vision': 0, 'descartados': 0}
+evaluadas: 1 · caminos: {'rapido': 1} · fallidas: 0
+recordatorios (sin IA): 0
+legajos: 14 · informe: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/BIO6-ALIM_2027-03-15.md · planilla: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/calificaciones_BIO6-ALIM.xlsx
+modo piloto: borradores solo como .eml locales, no se sube nada
+uso IA: 2 llamadas · 12,012 tokens entrada · 3,830 salida · US$ 0.0029
+
+## 29/03/2027 09:00 · ./tutor.sh asignar BIO6-ALIM A4 --curso 6A
+borrador del trabajo BIO6-ALIM A4 para 6A (14 inscriptos en copia oculta): /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/borradores/trabajos/BIO6-ALIM_A4_6A.eml
+para subirlo a tu casilla: agregá --subir (queda como borrador, no se envía)
+
+## 02/04/2027 21:00 · ./tutor.sh procesar BIO6-ALIM
+sync: {'mails': {'inscripcion': 0, 'entrega': 13, 'revisar': 0, 'ignorado': 0, 'visto': 32}, 'inscripcion': {'nuevos': 0, 'rechazados': 0}, 'entregas': {'nuevas': 13, 'sin_inscripcion': 0}}
+seguridad (sin IA): {'cuarentena': 0, 'sospecha_inyeccion': 0, 'recortadas': 0, 'texto_identico': 0}
+13 entregas para evaluar de BIO6-ALIM (máx. 60 por corrida)
+adjuntos (sin IA): {'archivos': 2, 'cache': 0, 'pdf': 0, 'docx': 0, 'texto': 0, 'imagen': 1, 'audio': 1, 'otro': 0, 'requiere_vision': 1, 'descartados': 0}
+evaluadas: 13 · caminos: {'rapido': 12, 'fuerte': 1} · fallidas: 0
+recordatorios (sin IA): 1
+legajos: 14 · informe: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/BIO6-ALIM_2027-04-02.md · planilla: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/calificaciones_BIO6-ALIM.xlsx
+modo piloto: borradores solo como .eml locales, no se sube nada
+uso IA: 5 llamadas · 57,636 tokens entrada · 59,466 salida · US$ 0.0657
+
+## 05/04/2027 21:00 · ./tutor.sh procesar BIO6-ALIM
+sync: {'mails': {'inscripcion': 0, 'entrega': 0, 'revisar': 0, 'ignorado': 0, 'visto': 45}, 'inscripcion': {'nuevos': 0, 'rechazados': 0}, 'entregas': {'nuevas': 0, 'sin_inscripcion': 0}}
+seguridad (sin IA): {'cuarentena': 0, 'sospecha_inyeccion': 0, 'recortadas': 0, 'texto_identico': 0}
+0 entregas para evaluar de BIO6-ALIM (máx. 60 por corrida)
+adjuntos (sin IA): {'archivos': 0, 'cache': 0, 'pdf': 0, 'docx': 0, 'texto': 0, 'imagen': 0, 'audio': 0, 'otro': 0, 'requiere_vision': 0, 'descartados': 0}
+evaluadas: 0 · caminos: {} · fallidas: 0
+recordatorios (sin IA): 1
+legajos: 14 · informe: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/BIO6-ALIM_2027-04-05.md · planilla: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/calificaciones_BIO6-ALIM.xlsx
+modo piloto: borradores solo como .eml locales, no se sube nada
+uso IA: 1 llamadas · 7,029 tokens entrada · 1,566 salida · US$ 0.0009
+
+## 08/04/2027 21:00 · ./tutor.sh procesar BIO6-ALIM
+sync: {'mails': {'inscripcion': 0, 'entrega': 11, 'revisar': 0, 'ignorado': 0, 'visto': 45}, 'inscripcion': {'nuevos': 0, 'rechazados': 0}, 'entregas': {'nuevas': 11, 'sin_inscripcion': 0}}
+seguridad (sin IA): {'cuarentena': 0, 'sospecha_inyeccion': 0, 'recortadas': 0, 'texto_identico': 0}
+11 entregas para evaluar de BIO6-ALIM (máx. 60 por corrida)
+adjuntos (sin IA): {'archivos': 0, 'cache': 0, 'pdf': 0, 'docx': 0, 'texto': 0, 'imagen': 0, 'audio': 0, 'otro': 0, 'requiere_vision': 0, 'descartados': 0}
+evaluadas: 11 · caminos: {'rapido': 11} · fallidas: 0
+recordatorios (sin IA): 1
+legajos: 14 · informe: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/BIO6-ALIM_2027-04-08.md · planilla: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/calificaciones_BIO6-ALIM.xlsx
+modo piloto: borradores solo como .eml locales, no se sube nada
+uso IA: 3 llamadas · 38,001 tokens entrada · 56,885 salida · US$ 0.0340
+
+## 11/04/2027 21:00 · ./tutor.sh procesar BIO6-ALIM
+sync: {'mails': {'inscripcion': 0, 'entrega': 2, 'revisar': 0, 'ignorado': 0, 'visto': 56}, 'inscripcion': {'nuevos': 0, 'rechazados': 0}, 'entregas': {'nuevas': 2, 'sin_inscripcion': 0}}
+seguridad (sin IA): {'cuarentena': 0, 'sospecha_inyeccion': 0, 'recortadas': 0, 'texto_identico': 0}
+2 entregas para evaluar de BIO6-ALIM (máx. 60 por corrida)
+adjuntos (sin IA): {'archivos': 0, 'cache': 0, 'pdf': 0, 'docx': 0, 'texto': 0, 'imagen': 0, 'audio': 0, 'otro': 0, 'requiere_vision': 0, 'descartados': 0}
+evaluadas: 2 · caminos: {'rapido': 2} · fallidas: 0
+recordatorios (sin IA): 1
+legajos: 14 · informe: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/BIO6-ALIM_2027-04-11.md · planilla: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/calificaciones_BIO6-ALIM.xlsx
+modo piloto: borradores solo como .eml locales, no se sube nada
+uso IA: 2 llamadas · 17,444 tokens entrada · 13,427 salida · US$ 0.0088
+
+## 03/05/2027 09:00 · ./tutor.sh asignar BIO6-MEJ A1 --curso 6A
+borrador del trabajo BIO6-MEJ A1 para 6A (14 inscriptos en copia oculta): /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/borradores/trabajos/BIO6-MEJ_A1_6A.eml
+para subirlo a tu casilla: agregá --subir (queda como borrador, no se envía)
+
+## 07/05/2027 21:00 · ./tutor.sh procesar BIO6-MEJ
+sync: {'mails': {'inscripcion': 1, 'entrega': 14, 'revisar': 0, 'ignorado': 0, 'visto': 58}, 'inscripcion': {'nuevos': 1, 'rechazados': 0}, 'entregas': {'nuevas': 14, 'sin_inscripcion': 0}}
+seguridad (sin IA): {'cuarentena': 1, 'sospecha_inyeccion': 0, 'recortadas': 0, 'texto_identico': 0}
+13 entregas para evaluar de BIO6-MEJ (máx. 60 por corrida)
+adjuntos (sin IA): {'archivos': 0, 'cache': 0, 'pdf': 0, 'docx': 0, 'texto': 0, 'imagen': 0, 'audio': 0, 'otro': 0, 'requiere_vision': 0, 'descartados': 0}
+evaluadas: 13 · caminos: {'rapido': 13} · fallidas: 0
+recordatorios (sin IA): 2
+legajos: 15 · informe: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/BIO6-MEJ_2027-05-07.md · planilla: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/calificaciones_BIO6-MEJ.xlsx
+modo piloto: borradores solo como .eml locales, no se sube nada
+uso IA: 4 llamadas · 34,573 tokens entrada · 32,336 salida · US$ 0.0203
+
+## 10/05/2027 21:00 · ./tutor.sh procesar BIO6-MEJ
+sync: {'mails': {'inscripcion': 0, 'entrega': 1, 'revisar': 0, 'ignorado': 0, 'visto': 73}, 'inscripcion': {'nuevos': 0, 'rechazados': 0}, 'entregas': {'nuevas': 1, 'sin_inscripcion': 0}}
+seguridad (sin IA): {'cuarentena': 0, 'sospecha_inyeccion': 0, 'recortadas': 0, 'texto_identico': 0}
+1 entregas para evaluar de BIO6-MEJ (máx. 60 por corrida)
+adjuntos (sin IA): {'archivos': 0, 'cache': 0, 'pdf': 0, 'docx': 0, 'texto': 0, 'imagen': 0, 'audio': 0, 'otro': 0, 'requiere_vision': 0, 'descartados': 0}
+evaluadas: 1 · caminos: {'rapido': 1} · fallidas: 0
+recordatorios (sin IA): 1
+legajos: 15 · informe: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/BIO6-MEJ_2027-05-10.md · planilla: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/calificaciones_BIO6-MEJ.xlsx
+modo piloto: borradores solo como .eml locales, no se sube nada
+uso IA: 2 llamadas · 11,797 tokens entrada · 4,185 salida · US$ 0.0031
+
+## 24/05/2027 09:00 · ./tutor.sh asignar BIO6-MEJ A2 --curso 6A
+borrador del trabajo BIO6-MEJ A2 para 6A (15 inscriptos en copia oculta): /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/borradores/trabajos/BIO6-MEJ_A2_6A.eml
+para subirlo a tu casilla: agregá --subir (queda como borrador, no se envía)
+
+## 28/05/2027 21:00 · ./tutor.sh procesar BIO6-MEJ
+sync: {'mails': {'inscripcion': 0, 'entrega': 14, 'revisar': 0, 'ignorado': 0, 'visto': 74}, 'inscripcion': {'nuevos': 0, 'rechazados': 0}, 'entregas': {'nuevas': 14, 'sin_inscripcion': 0}}
+seguridad (sin IA): {'cuarentena': 0, 'sospecha_inyeccion': 0, 'recortadas': 0, 'texto_identico': 0, 'texto_parecido': 1}
+14 entregas para evaluar de BIO6-MEJ (máx. 60 por corrida)
+adjuntos (sin IA): {'archivos': 1, 'cache': 0, 'pdf': 1, 'docx': 0, 'texto': 0, 'imagen': 0, 'audio': 0, 'otro': 0, 'requiere_vision': 0, 'descartados': 0}
+evaluadas: 14 · caminos: {'rapido': 14} · fallidas: 0
+recordatorios (sin IA): 2
+legajos: 15 · informe: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/BIO6-MEJ_2027-05-28.md · planilla: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/calificaciones_BIO6-MEJ.xlsx
+modo piloto: borradores solo como .eml locales, no se sube nada
+uso IA: 4 llamadas · 41,341 tokens entrada · 49,441 salida · US$ 0.0303
+
+## 31/05/2027 21:00 · ./tutor.sh procesar BIO6-MEJ
+sync: {'mails': {'inscripcion': 0, 'entrega': 0, 'revisar': 0, 'ignorado': 0, 'visto': 88}, 'inscripcion': {'nuevos': 0, 'rechazados': 0}, 'entregas': {'nuevas': 0, 'sin_inscripcion': 0}}
+seguridad (sin IA): {'cuarentena': 0, 'sospecha_inyeccion': 0, 'recortadas': 0, 'texto_identico': 0}
+0 entregas para evaluar de BIO6-MEJ (máx. 60 por corrida)
+adjuntos (sin IA): {'archivos': 0, 'cache': 0, 'pdf': 0, 'docx': 0, 'texto': 0, 'imagen': 0, 'audio': 0, 'otro': 0, 'requiere_vision': 0, 'descartados': 0}
+evaluadas: 0 · caminos: {} · fallidas: 0
+recordatorios (sin IA): 2
+legajos: 15 · informe: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/BIO6-MEJ_2027-05-31.md · planilla: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/calificaciones_BIO6-MEJ.xlsx
+modo piloto: borradores solo como .eml locales, no se sube nada
+uso IA: 1 llamadas · 7,079 tokens entrada · 1,234 salida · US$ 0.0007
+
+## 03/06/2027 21:00 · ./tutor.sh procesar BIO6-MEJ
+sync: {'mails': {'inscripcion': 0, 'entrega': 13, 'revisar': 0, 'ignorado': 0, 'visto': 88}, 'inscripcion': {'nuevos': 0, 'rechazados': 0}, 'entregas': {'nuevas': 13, 'sin_inscripcion': 0}}
+seguridad (sin IA): {'cuarentena': 0, 'sospecha_inyeccion': 0, 'recortadas': 0, 'texto_identico': 0}
+13 entregas para evaluar de BIO6-MEJ (máx. 60 por corrida)
+adjuntos (sin IA): {'archivos': 0, 'cache': 0, 'pdf': 0, 'docx': 0, 'texto': 0, 'imagen': 0, 'audio': 0, 'otro': 0, 'requiere_vision': 0, 'descartados': 0}
+evaluadas: 13 · caminos: {'rapido': 13} · fallidas: 0
+recordatorios (sin IA): 2
+legajos: 15 · informe: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/BIO6-MEJ_2027-06-03.md · planilla: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/calificaciones_BIO6-MEJ.xlsx
+modo piloto: borradores solo como .eml locales, no se sube nada
+uso IA: 4 llamadas · 47,173 tokens entrada · 64,288 salida · US$ 0.0388
+
+## 06/06/2027 21:00 · ./tutor.sh procesar BIO6-MEJ
+sync: {'mails': {'inscripcion': 0, 'entrega': 3, 'revisar': 0, 'ignorado': 0, 'visto': 101}, 'inscripcion': {'nuevos': 0, 'rechazados': 0}, 'entregas': {'nuevas': 3, 'sin_inscripcion': 0}}
+seguridad (sin IA): {'cuarentena': 0, 'sospecha_inyeccion': 0, 'recortadas': 0, 'texto_identico': 0}
+3 entregas para evaluar de BIO6-MEJ (máx. 60 por corrida)
+adjuntos (sin IA): {'archivos': 0, 'cache': 0, 'pdf': 0, 'docx': 0, 'texto': 0, 'imagen': 0, 'audio': 0, 'otro': 0, 'requiere_vision': 0, 'descartados': 0}
+evaluadas: 3 · caminos: {'rapido': 3} · fallidas: 0
+recordatorios (sin IA): 2
+legajos: 15 · informe: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/BIO6-MEJ_2027-06-06.md · planilla: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/calificaciones_BIO6-MEJ.xlsx
+modo piloto: borradores solo como .eml locales, no se sube nada
+uso IA: 2 llamadas · 19,537 tokens entrada · 17,521 salida · US$ 0.0113
+
+## 03/08/2027 08:00 · ./tutor.sh sync
+{'mails': {'inscripcion': 0, 'entrega': 0, 'revisar': 1, 'ignorado': 0, 'visto': 104}, 'inscripcion': {'nuevos': 0, 'rechazados': 0}, 'entregas': {'nuevas': 0, 'sin_inscripcion': 0}}
+
+## 03/08/2027 08:00 · ./tutor.sh estado
+Inscriptos por curso:
+  6A: 15
+  BIO6-ALIM A1: 14 entregas (14 procesadas)
+  BIO6-ALIM A4: 26 entregas (26 procesadas)
+  BIO6-MEJ A1: 15 entregas (14 procesadas)
+  BIO6-MEJ A2: 30 entregas (30 procesadas)
+Rechazos:
+  pedro.gomez.ficticio@gmail.com (inscripcion): dominio gmail.com no es del colegio
+Mails a revisar (no se procesaron):
+  2027-03-08 12:00 martina.sosa@ejemplo.edu — «Pregunta»: parece una consulta, no una entrega: respondela vos
+  2027-08-02 11:00 santiago.aguilera@ejemplo.edu — «Me cambio de colegio»: posible aviso de baja: si deja el curso, ./tutor.sh baja MAIL
+En cuarentena (no van a la IA; liberar con ./tutor.sh liberar ID):
+  #50 valentina.ojeda@ejemplo.edu A1: entrega duplicada
+
+## 03/08/2027 08:05 · ./tutor.sh baja santiago.aguilera@ejemplo.edu
+Aguilera, Santiago: baja desde 03/08/2027 · recordatorios sin subir borrados: 0
+
+## 09/08/2027 09:00 · ./tutor.sh asignar BIO6-FERM A1 --curso 6A
+borrador del trabajo BIO6-FERM A1 para 6A (14 inscriptos en copia oculta): /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/borradores/trabajos/BIO6-FERM_A1_6A.eml
+para subirlo a tu casilla: agregá --subir (queda como borrador, no se envía)
+
+## 13/08/2027 21:00 · ./tutor.sh procesar BIO6-FERM
+sync: {'mails': {'inscripcion': 0, 'entrega': 13, 'revisar': 0, 'ignorado': 0, 'visto': 105}, 'inscripcion': {'nuevos': 0, 'rechazados': 0}, 'entregas': {'nuevas': 13, 'sin_inscripcion': 0}}
+seguridad (sin IA): {'cuarentena': 0, 'sospecha_inyeccion': 0, 'recortadas': 0, 'texto_identico': 0}
+13 entregas para evaluar de BIO6-FERM (máx. 60 por corrida)
+adjuntos (sin IA): {'archivos': 0, 'cache': 0, 'pdf': 0, 'docx': 0, 'texto': 0, 'imagen': 0, 'audio': 0, 'otro': 0, 'requiere_vision': 0, 'descartados': 0}
+evaluadas: 13 · caminos: {'rapido': 13} · fallidas: 0
+recordatorios (sin IA): 1
+legajos: 15 · informe: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/BIO6-FERM_2027-08-13.md · planilla: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/calificaciones_BIO6-FERM.xlsx
+modo piloto: borradores solo como .eml locales, no se sube nada
+uso IA: 4 llamadas · 32,457 tokens entrada · 30,586 salida · US$ 0.0190
+
+## 16/08/2027 21:00 · ./tutor.sh procesar BIO6-FERM
+sync: {'mails': {'inscripcion': 0, 'entrega': 1, 'revisar': 0, 'ignorado': 0, 'visto': 118}, 'inscripcion': {'nuevos': 0, 'rechazados': 0}, 'entregas': {'nuevas': 1, 'sin_inscripcion': 0}}
+seguridad (sin IA): {'cuarentena': 0, 'sospecha_inyeccion': 0, 'recortadas': 0, 'texto_identico': 0}
+1 entregas para evaluar de BIO6-FERM (máx. 60 por corrida)
+adjuntos (sin IA): {'archivos': 0, 'cache': 0, 'pdf': 0, 'docx': 0, 'texto': 0, 'imagen': 0, 'audio': 0, 'otro': 0, 'requiere_vision': 0, 'descartados': 0}
+evaluadas: 1 · caminos: {'rapido': 1} · fallidas: 0
+recordatorios (sin IA): 0
+legajos: 15 · informe: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/BIO6-FERM_2027-08-16.md · planilla: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/calificaciones_BIO6-FERM.xlsx
+modo piloto: borradores solo como .eml locales, no se sube nada
+uso IA: 2 llamadas · 11,596 tokens entrada · 3,800 salida · US$ 0.0029
+
+## 30/08/2027 09:00 · ./tutor.sh asignar BIO6-FERM A2 --curso 6A
+borrador del trabajo BIO6-FERM A2 para 6A (14 inscriptos en copia oculta): /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/borradores/trabajos/BIO6-FERM_A2_6A.eml
+para subirlo a tu casilla: agregá --subir (queda como borrador, no se envía)
+
+## 03/09/2027 21:00 · ./tutor.sh procesar BIO6-FERM
+sync: {'mails': {'inscripcion': 0, 'entrega': 14, 'revisar': 0, 'ignorado': 0, 'visto': 119}, 'inscripcion': {'nuevos': 0, 'rechazados': 0}, 'entregas': {'nuevas': 14, 'sin_inscripcion': 1}}
+seguridad (sin IA): {'cuarentena': 1, 'sospecha_inyeccion': 1, 'recortadas': 0, 'texto_identico': 1}
+13 entregas para evaluar de BIO6-FERM (máx. 60 por corrida)
+adjuntos (sin IA): {'archivos': 1, 'cache': 0, 'pdf': 0, 'docx': 0, 'texto': 0, 'imagen': 1, 'audio': 0, 'otro': 0, 'requiere_vision': 0, 'descartados': 0}
+evaluadas: 13 · caminos: {'rapido': 12, 'fuerte': 1} · fallidas: 0
+recordatorios (sin IA): 1
+legajos: 16 · informe: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/BIO6-FERM_2027-09-03.md · planilla: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/calificaciones_BIO6-FERM.xlsx
+modo piloto: borradores solo como .eml locales, no se sube nada
+uso IA: 5 llamadas · 45,162 tokens entrada · 53,800 salida · US$ 0.0555
+
+## 06/09/2027 21:00 · ./tutor.sh procesar BIO6-FERM
+sync: {'mails': {'inscripcion': 0, 'entrega': 0, 'revisar': 0, 'ignorado': 0, 'visto': 133}, 'inscripcion': {'nuevos': 0, 'rechazados': 0}, 'entregas': {'nuevas': 0, 'sin_inscripcion': 0}}
+seguridad (sin IA): {'cuarentena': 0, 'sospecha_inyeccion': 0, 'recortadas': 0, 'texto_identico': 0}
+0 entregas para evaluar de BIO6-FERM (máx. 60 por corrida)
+adjuntos (sin IA): {'archivos': 0, 'cache': 0, 'pdf': 0, 'docx': 0, 'texto': 0, 'imagen': 0, 'audio': 0, 'otro': 0, 'requiere_vision': 0, 'descartados': 0}
+evaluadas: 0 · caminos: {} · fallidas: 0
+recordatorios (sin IA): 1
+legajos: 16 · informe: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/BIO6-FERM_2027-09-06.md · planilla: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/calificaciones_BIO6-FERM.xlsx
+modo piloto: borradores solo como .eml locales, no se sube nada
+uso IA: 1 llamadas · 7,016 tokens entrada · 1,401 salida · US$ 0.0008
+
+## 09/09/2027 21:00 · ./tutor.sh procesar BIO6-FERM
+sync: {'mails': {'inscripcion': 0, 'entrega': 12, 'revisar': 0, 'ignorado': 0, 'visto': 133}, 'inscripcion': {'nuevos': 0, 'rechazados': 0}, 'entregas': {'nuevas': 12, 'sin_inscripcion': 0}}
+seguridad (sin IA): {'cuarentena': 0, 'sospecha_inyeccion': 0, 'recortadas': 0, 'texto_identico': 0, 'texto_parecido': 1}
+12 entregas para evaluar de BIO6-FERM (máx. 60 por corrida)
+adjuntos (sin IA): {'archivos': 0, 'cache': 0, 'pdf': 0, 'docx': 0, 'texto': 0, 'imagen': 0, 'audio': 0, 'otro': 0, 'requiere_vision': 0, 'descartados': 0}
+evaluadas: 12 · caminos: {'rapido': 12} · fallidas: 0
+recordatorios (sin IA): 1
+legajos: 16 · informe: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/BIO6-FERM_2027-09-09.md · planilla: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/calificaciones_BIO6-FERM.xlsx
+modo piloto: borradores solo como .eml locales, no se sube nada
+uso IA: 3 llamadas · 38,470 tokens entrada · 58,473 salida · US$ 0.0349
+
+## 12/09/2027 21:00 · ./tutor.sh procesar BIO6-FERM
+sync: {'mails': {'inscripcion': 0, 'entrega': 2, 'revisar': 0, 'ignorado': 0, 'visto': 145}, 'inscripcion': {'nuevos': 0, 'rechazados': 0}, 'entregas': {'nuevas': 2, 'sin_inscripcion': 0}}
+seguridad (sin IA): {'cuarentena': 0, 'sospecha_inyeccion': 0, 'recortadas': 0, 'texto_identico': 0}
+2 entregas para evaluar de BIO6-FERM (máx. 60 por corrida)
+adjuntos (sin IA): {'archivos': 0, 'cache': 0, 'pdf': 0, 'docx': 0, 'texto': 0, 'imagen': 0, 'audio': 0, 'otro': 0, 'requiere_vision': 0, 'descartados': 0}
+evaluadas: 2 · caminos: {'rapido': 2} · fallidas: 0
+recordatorios (sin IA): 1
+legajos: 16 · informe: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/BIO6-FERM_2027-09-12.md · planilla: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/calificaciones_BIO6-FERM.xlsx
+modo piloto: borradores solo como .eml locales, no se sube nada
+uso IA: 2 llamadas · 17,028 tokens entrada · 12,472 salida · US$ 0.0083
+
+## 04/10/2027 09:00 · ./tutor.sh asignar BIO6-EMP A1 --curso 6A
+borrador del trabajo BIO6-EMP A1 para 6A (14 inscriptos en copia oculta): /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/borradores/trabajos/BIO6-EMP_A1_6A.eml
+para subirlo a tu casilla: agregá --subir (queda como borrador, no se envía)
+
+## 08/10/2027 21:00 · ./tutor.sh procesar BIO6-EMP
+sync: {'mails': {'inscripcion': 0, 'entrega': 13, 'revisar': 0, 'ignorado': 0, 'visto': 147}, 'inscripcion': {'nuevos': 0, 'rechazados': 0}, 'entregas': {'nuevas': 13, 'sin_inscripcion': 0}}
+seguridad (sin IA): {'cuarentena': 0, 'sospecha_inyeccion': 0, 'recortadas': 0, 'texto_identico': 0}
+13 entregas para evaluar de BIO6-EMP (máx. 60 por corrida)
+adjuntos (sin IA): {'archivos': 0, 'cache': 0, 'pdf': 0, 'docx': 0, 'texto': 0, 'imagen': 0, 'audio': 0, 'otro': 0, 'requiere_vision': 0, 'descartados': 0}
+evaluadas: 13 · caminos: {'rapido': 12, 'plantilla': 1} · fallidas: 0
+recordatorios (sin IA): 1
+legajos: 16 · informe: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/BIO6-EMP_2027-10-08.md · planilla: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/calificaciones_BIO6-EMP.xlsx
+modo piloto: borradores solo como .eml locales, no se sube nada
+uso IA: 4 llamadas · 33,240 tokens entrada · 47,827 salida · US$ 0.0278
+
+## 11/10/2027 21:00 · ./tutor.sh procesar BIO6-EMP
+sync: {'mails': {'inscripcion': 0, 'entrega': 1, 'revisar': 0, 'ignorado': 0, 'visto': 160}, 'inscripcion': {'nuevos': 0, 'rechazados': 0}, 'entregas': {'nuevas': 1, 'sin_inscripcion': 0}}
+seguridad (sin IA): {'cuarentena': 0, 'sospecha_inyeccion': 0, 'recortadas': 0, 'texto_identico': 0}
+1 entregas para evaluar de BIO6-EMP (máx. 60 por corrida)
+adjuntos (sin IA): {'archivos': 0, 'cache': 0, 'pdf': 0, 'docx': 0, 'texto': 0, 'imagen': 0, 'audio': 0, 'otro': 0, 'requiere_vision': 0, 'descartados': 0}
+evaluadas: 1 · caminos: {'rapido': 1} · fallidas: 0
+recordatorios (sin IA): 0
+legajos: 16 · informe: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/BIO6-EMP_2027-10-11.md · planilla: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/calificaciones_BIO6-EMP.xlsx
+modo piloto: borradores solo como .eml locales, no se sube nada
+uso IA: 2 llamadas · 11,867 tokens entrada · 5,021 salida · US$ 0.0035
+
+## 25/10/2027 09:00 · ./tutor.sh asignar BIO6-EMP A2 --curso 6A
+borrador del trabajo BIO6-EMP A2 para 6A (14 inscriptos en copia oculta): /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/borradores/trabajos/BIO6-EMP_A2_6A.eml
+para subirlo a tu casilla: agregá --subir (queda como borrador, no se envía)
+
+## 29/10/2027 21:00 · ./tutor.sh procesar BIO6-EMP
+sync: {'mails': {'inscripcion': 0, 'entrega': 13, 'revisar': 0, 'ignorado': 0, 'visto': 161}, 'inscripcion': {'nuevos': 0, 'rechazados': 0}, 'entregas': {'nuevas': 13, 'sin_inscripcion': 0}}
+seguridad (sin IA): {'cuarentena': 0, 'sospecha_inyeccion': 0, 'recortadas': 0, 'texto_identico': 0}
+13 entregas para evaluar de BIO6-EMP (máx. 60 por corrida)
+adjuntos (sin IA): {'archivos': 1, 'cache': 0, 'pdf': 1, 'docx': 0, 'texto': 0, 'imagen': 0, 'audio': 0, 'otro': 0, 'requiere_vision': 0, 'descartados': 0}
+evaluadas: 13 · caminos: {'rapido': 13} · fallidas: 0
+recordatorios (sin IA): 1
+legajos: 16 · informe: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/BIO6-EMP_2027-10-29.md · planilla: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/calificaciones_BIO6-EMP.xlsx
+modo piloto: borradores solo como .eml locales, no se sube nada
+uso IA: 4 llamadas · 39,724 tokens entrada · 51,038 salida · US$ 0.0307
+
+## 01/11/2027 21:00 · ./tutor.sh procesar BIO6-EMP
+sync: {'mails': {'inscripcion': 0, 'entrega': 0, 'revisar': 0, 'ignorado': 0, 'visto': 174}, 'inscripcion': {'nuevos': 0, 'rechazados': 0}, 'entregas': {'nuevas': 0, 'sin_inscripcion': 0}}
+seguridad (sin IA): {'cuarentena': 0, 'sospecha_inyeccion': 0, 'recortadas': 0, 'texto_identico': 0}
+0 entregas para evaluar de BIO6-EMP (máx. 60 por corrida)
+adjuntos (sin IA): {'archivos': 0, 'cache': 0, 'pdf': 0, 'docx': 0, 'texto': 0, 'imagen': 0, 'audio': 0, 'otro': 0, 'requiere_vision': 0, 'descartados': 0}
+evaluadas: 0 · caminos: {} · fallidas: 0
+recordatorios (sin IA): 1
+legajos: 16 · informe: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/BIO6-EMP_2027-11-01.md · planilla: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/calificaciones_BIO6-EMP.xlsx
+modo piloto: borradores solo como .eml locales, no se sube nada
+uso IA: 1 llamadas · 7,379 tokens entrada · 1,387 salida · US$ 0.0008
+
+## 04/11/2027 21:00 · ./tutor.sh procesar BIO6-EMP
+sync: {'mails': {'inscripcion': 0, 'entrega': 12, 'revisar': 0, 'ignorado': 0, 'visto': 174}, 'inscripcion': {'nuevos': 0, 'rechazados': 0}, 'entregas': {'nuevas': 12, 'sin_inscripcion': 0}}
+seguridad (sin IA): {'cuarentena': 0, 'sospecha_inyeccion': 0, 'recortadas': 0, 'texto_identico': 0}
+12 entregas para evaluar de BIO6-EMP (máx. 60 por corrida)
+adjuntos (sin IA): {'archivos': 0, 'cache': 0, 'pdf': 0, 'docx': 0, 'texto': 0, 'imagen': 0, 'audio': 0, 'otro': 0, 'requiere_vision': 0, 'descartados': 0}
+evaluadas: 12 · caminos: {'rapido': 12} · fallidas: 0
+recordatorios (sin IA): 1
+legajos: 16 · informe: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/BIO6-EMP_2027-11-04.md · planilla: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/calificaciones_BIO6-EMP.xlsx
+modo piloto: borradores solo como .eml locales, no se sube nada
+uso IA: 3 llamadas · 39,304 tokens entrada · 64,911 salida · US$ 0.0383
+
+## 07/11/2027 21:00 · ./tutor.sh procesar BIO6-EMP
+sync: {'mails': {'inscripcion': 0, 'entrega': 1, 'revisar': 0, 'ignorado': 0, 'visto': 186}, 'inscripcion': {'nuevos': 0, 'rechazados': 0}, 'entregas': {'nuevas': 1, 'sin_inscripcion': 0}}
+seguridad (sin IA): {'cuarentena': 0, 'sospecha_inyeccion': 0, 'recortadas': 0, 'texto_identico': 0}
+1 entregas para evaluar de BIO6-EMP (máx. 60 por corrida)
+adjuntos (sin IA): {'archivos': 0, 'cache': 0, 'pdf': 0, 'docx': 0, 'texto': 0, 'imagen': 0, 'audio': 0, 'otro': 0, 'requiere_vision': 0, 'descartados': 0}
+evaluadas: 1 · caminos: {'rapido': 1} · fallidas: 0
+recordatorios (sin IA): 1
+legajos: 16 · informe: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/BIO6-EMP_2027-11-07.md · planilla: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/calificaciones_BIO6-EMP.xlsx
+modo piloto: borradores solo como .eml locales, no se sube nada
+uso IA: 2 llamadas · 16,265 tokens entrada · 6,757 salida · US$ 0.0053
+
+## 29/11/2027 18:00 · ./tutor.sh pendientes BIO6-ALIM
+Arce, Benjamín — falta A4
+
+## 29/11/2027 18:00 · ./tutor.sh pendientes BIO6-MEJ
+Arce, Benjamín — falta A1
+Rosales, Thiago — falta A2
+
+## 29/11/2027 18:00 · ./tutor.sh pendientes BIO6-FERM
+Arce, Benjamín — falta A2
+
+## 29/11/2027 18:00 · ./tutor.sh pendientes BIO6-EMP
+Arce, Benjamín — falta A2
+
+## 29/11/2027 18:00 · ./tutor.sh estado
+Inscriptos por curso:
+  6A: 14
+  baja: Aguilera, Santiago (desde 2027-08-03)
+  BIO6-ALIM A1: 14 entregas (14 procesadas)
+  BIO6-ALIM A4: 26 entregas (26 procesadas)
+  BIO6-EMP A1: 14 entregas (14 procesadas)
+  BIO6-EMP A2: 26 entregas (26 procesadas)
+  BIO6-FERM A1: 14 entregas (14 procesadas)
+  BIO6-FERM A2: 28 entregas (27 procesadas)
+  BIO6-MEJ A1: 15 entregas (14 procesadas)
+  BIO6-MEJ A2: 30 entregas (30 procesadas)
+Entregas SIN inscripción: nico.funes.ficticio@gmail.com
+Rechazos:
+  pedro.gomez.ficticio@gmail.com (inscripcion): dominio gmail.com no es del colegio
+Mails a revisar (no se procesaron):
+  2027-03-08 12:00 martina.sosa@ejemplo.edu — «Pregunta»: parece una consulta, no una entrega: respondela vos
+En cuarentena (no van a la IA; liberar con ./tutor.sh liberar ID):
+  #50 valentina.ojeda@ejemplo.edu A1: entrega duplicada
+  #109 nico.funes.ficticio@gmail.com A2: dominio gmail.com no es del colegio
+
+## 29/11/2027 18:00 · ./tutor.sh metricas
+# Métricas del tutor
+
+## Totales
+- Llamadas a la IA: 67 (errores: 0) · latencia media: 44.2 s
+- Tokens: 629,571 de entrada (264,437 desde caché) · 674,634 de salida
+- Costo total: US$ 0.4656 · por entrega evaluada: US$ 0.0028 · por alumno: US$ 0.0310
+- Respuestas de la IA que no pasaron la validación: 0 de 163 (0.0 %)
+
+## Por modelo
+| Modelo | Llamadas | Entregas | US$ | Latencia media |
+|---|---|---|---|---|
+| claude-haiku-5-5 | 65 | 161 | 0.4101 | 45.2 s |
+| claude-sonnet-5-5 | 2 | 2 | 0.0555 | 11.9 s |
+
+## Router: cómo se resolvió cada entrega
+| Camino | Entregas |
+|---|---|
+| rapido | 161 |
+| plantilla | 2 |
+| fuerte | 2 |
+
+## Por unidad
+| Unidad | Entregas | Evaluadas | Cuarentena | Revisar |
+|---|---|---|---|---|
+| BIO6-ALIM | 40 | 40 | 0 | 0 |
+| BIO6-EMP | 40 | 40 | 0 | 0 |
+| BIO6-FERM | 42 | 41 | 1 | 3 |
+| BIO6-MEJ | 45 | 44 | 1 | 1 |
+
+## Versiones del prompt usadas
+- 918dc9487a: 67 llamadas (desde 2026-12-18)
+
+## Calidad: cuánto edita el docente los borradores
+- Todavía no hay devoluciones enviadas para comparar (se mide en modo real con `./tutor.sh calidad`).
+
+## 29/11/2027 18:00 · ./tutor.sh planilla-anual
+planilla del ciclo: /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/informes/calificaciones_anual.xlsx

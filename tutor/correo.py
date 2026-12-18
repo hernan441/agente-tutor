@@ -38,7 +38,8 @@ def escribir_eml(cfg, con, dev_id: int) -> Path:
         e = con.execute("SELECT message_id FROM entregas WHERE id=?", (d["entrega_id"],)).fetchone()
         mid = (e["message_id"] or "") if e else ""
     m = mensaje(_remitente(cfg), d["mail"], d["asunto"], d["cuerpo"], mid)
-    ruta = cfg.datos / "borradores" / d["unidad"] / f"{d['mail']}_{d['actividad']}_{d['tipo']}.eml"
+    version = f"_{d['entrega_id']}" if d["entrega_id"] else ""   # cada versión, su propio .eml
+    ruta = cfg.datos / "borradores" / d["unidad"] / f"{d['mail']}_{d['actividad']}_{d['tipo']}{version}.eml"
     ruta.parent.mkdir(parents=True, exist_ok=True)
     ruta.write_bytes(bytes(m))
     con.execute("UPDATE devoluciones SET ruta_eml=? WHERE id=?", (str(ruta), dev_id))
@@ -103,10 +104,10 @@ mismo hilo con la nueva versión, y agregá:
 Qué cambié: qué corregiste y por qué."""
 
 
-def borrador_trabajo(cfg, con, unidad, actividad: str, curso: str) -> tuple[Path, int]:
+def borrador_trabajo(cfg, con, unidad, actividad: str, curso: str, cuando: datetime | None = None) -> tuple[Path, int]:
     """Mail del trabajo para el curso (con copia oculta a los inscriptos). Registra la asignación."""
     act = unidad.actividades[actividad]
-    alumnos = [r["mail"] for r in con.execute("SELECT mail FROM alumnos WHERE curso=? ORDER BY apellido", (curso,))]
+    alumnos = [r["mail"] for r in con.execute("SELECT mail FROM alumnos WHERE curso=? AND baja IS NULL ORDER BY apellido", (curso,))]
     asunto = f"[{unidad.codigo} {actividad}] {unidad.materia} — {act.nombre}"
     cuerpo = f"Hola, {curso}:\n\n{act.consigna}\n\n{INSTRUCCIONES_ENTREGA}\n\n{unidad.firma}"
     m = mensaje(_remitente(cfg), "", asunto, cuerpo, cco=alumnos)
@@ -116,7 +117,8 @@ def borrador_trabajo(cfg, con, unidad, actividad: str, curso: str) -> tuple[Path
     con.execute("""INSERT INTO asignaciones (unidad, actividad, curso, asunto, message_id, fecha) VALUES (?,?,?,?,?,?)
                    ON CONFLICT(unidad, actividad, curso) DO UPDATE SET asunto=excluded.asunto,
                    message_id=excluded.message_id, fecha=excluded.fecha""",
-                (unidad.codigo, actividad, curso, asunto, m["Message-ID"], datetime.now().isoformat(sep=" ", timespec="seconds")))
+                (unidad.codigo, actividad, curso, asunto, m["Message-ID"],
+                 (cuando or datetime.now()).isoformat(sep=" ", timespec="seconds")))
     con.commit()
     return ruta, len(alumnos)
 

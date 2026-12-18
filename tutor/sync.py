@@ -46,6 +46,8 @@ def cargar_inscripciones(con, filas, cfg=None) -> dict:
         )
         actualizados += existe
         nuevos += not existe
+        con.execute("""UPDATE mails_a_revisar SET resuelto=1
+                       WHERE mail=? AND resuelto=0 AND motivo LIKE 'inscripción incompleta%'""", (mail,))
     con.commit()
     return {"nuevos": nuevos, "actualizados": actualizados, "rechazados": rechazados}
 
@@ -71,6 +73,7 @@ def cargar_entregas(con, filas) -> dict:
         )
         if cur.rowcount:
             nuevas += 1
+            db.borrar_recordatorios(con, mail, f["unidad"].strip()[:40], f["actividad"].strip().split()[0][:10])
             sin_inscripcion += not db.inscripto(con, mail)
     con.commit()
     return {"nuevas": nuevas, "sin_inscripcion": sin_inscripcion}

@@ -41,6 +41,17 @@ def _proceso(con, eid) -> list:
         if f.startswith("proceso:")]
 
 
+def _copias(con, eid) -> list:
+    out = []
+    for f in json.loads(con.execute("SELECT flags FROM entregas WHERE id=?", (eid,)).fetchone()["flags"] or "[]"):
+        if f.startswith("texto_identico_a:"):
+            out.append(f"texto idéntico al de {f.split(':', 1)[1]}")
+        elif f.startswith("texto_parecido_a:"):
+            _, mail, pct = f.split(":", 2)
+            out.append(f"texto muy parecido al de {mail} ({pct} %)")
+    return out
+
+
 def _sospechas(con, eid) -> list:
     import os
     from . import adjuntos
@@ -123,6 +134,7 @@ def _evaluar_ronda(cfg, con, unidad, filas, corrida: str, guardar_cache: bool, t
                 p["_calificacion"] = {"equivalencias": cfg.equivalencias, "aprobacion": cfg.nota_aprobacion}
                 p["_sospechas"] = _sospechas(con, p["entrega_id"])
                 p["_proceso"] = _proceso(con, p["entrega_id"])
+                p["_copias"] = _copias(con, p["entrega_id"])
                 # 1) caché de evaluaciones
                 clave = clave_cache(p, version)
                 p["_clave"] = clave

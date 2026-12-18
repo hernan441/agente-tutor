@@ -41,6 +41,8 @@ ETIQUETA_AUTO = re.compile(r"^\s*[¿]?\s*(autoevaluaci[óo]n|qu[ée] entend[íi]
                            re.I | re.M)
 ETIQUETA_RESP = re.compile(r"^\s*(mi )?(trabajo|respuesta)\s*:\s*", re.I | re.M)
 ETIQUETA_PREG = re.compile(r"^\s*[¿]?\s*(mi )?pregunta\b[^:\n]*[:?]\s*", re.I | re.M)
+BAJA_RE = re.compile(r"me cambio de (colegio|escuela)|me voy del (colegio|curso)|dejo (de venir|el colegio|la materia)|"
+                     r"me pas[eéo] (a otro|de) (colegio|escuela)|me doy de baja", re.I)
 ETIQUETA_CAMBIOS = re.compile(r"^\s*[¿]?\s*(qu[ée] cambi[ée]|cambios|lo que cambi[ée])\b[^:\n]*[:?]\s*", re.I | re.M)
 
 
@@ -186,6 +188,23 @@ def identificar_actividad(con, msg, unidades_validas: dict, curso: str, cuando: 
 
 # ---------------- clasificación ----------------
 
+def no_es_entrega(texto: str, msg, como: str) -> str:
+    """Motivo si un mail de un alumno inscripto NO parece una entrega (consulta, aviso de baja,
+    mail sin código que no es un trabajo). Vacío = es una entrega. Sin IA."""
+    adjuntos = any(True for _ in msg.iter_attachments())
+    etiquetas = any(rx.search(texto) for rx in (ETIQUETA_IA, ETIQUETA_AUTO, ETIQUETA_PREG, ETIQUETA_CAMBIOS, ETIQUETA_RESP))
+    palabras = len(texto.split())
+    if adjuntos or etiquetas:
+        return ""
+    if BAJA_RE.search(texto):
+        return "posible aviso de baja: si deja el curso, ./tutor.sh baja MAIL"
+    if "?" in texto and palabras < 30:
+        return "parece una consulta, no una entrega: respondela vos"
+    if como == "última actividad asignada" and palabras < 40:
+        return "mail sin código de actividad que no parece una entrega"
+    return ""
+
+
 def _revisar(con, k, mail, asunto, motivo, cuando):
     con.execute("INSERT OR IGNORE INTO mails_a_revisar (clave, mail, asunto, motivo, fecha) VALUES (?,?,?,?,?)",
                 (k, mail, asunto[:120], motivo, cuando))
@@ -219,9 +238,10 @@ def procesar(cfg, con, crudo: bytes, unidades_validas: dict, sync_mod) -> str:
     elif db.inscripto(con, mail) or tiene_codigo:  # un no inscripto con código queda en cuarentena
         al = con.execute("SELECT * FROM alumnos WHERE mail=?", (mail,)).fetchone()
         u, a, como = identificar_actividad(con, msg, unidades_validas, al["curso"] if al else "", cuando)
-        if not u:
+        motivo = no_es_entrega(texto, msg, como) if (u and al) else ""
+        if not u or motivo:
             if al:
-                _revisar(con, k, mail, asunto, como, cuando)
+                _revisar(con, k, mail, asunto, motivo or como, cuando)
                 resultado = "revisar"
         else:
             partes = separar_partes(texto)
@@ -240,8 +260,12 @@ def procesar(cfg, con, crudo: bytes, unidades_validas: dict, sync_mod) -> str:
 # ---------------- origen de los mails ----------------
 
 def mensajes_piloto(cfg):
-    for p in sorted((cfg.raiz / "piloto" / "buzon").glob("*.eml")):
-        yield p.read_bytes()
+    """Los .eml de prueba. Con --hoy, solo los que ya "llegaron" a esa fecha (simulación en el tiempo)."""
+    for p in sorted(cfg.buzon_piloto.glob("*.eml")):
+        crudo = p.read_bytes()
+        if cfg.hoy is not None and fecha(parsear(crudo), cfg.zona_horaria) > cfg.hoy.strftime("%Y-%m-%d %H:%M:%S"):
+            continue
+        yield crudo
 
 
 def _desde_imap(desde: str) -> str:

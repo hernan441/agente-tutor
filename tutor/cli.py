@@ -6,6 +6,8 @@
   ./tutor sync                     lee la casilla (solo lectura): inscripciones y entregas
   ./tutor procesar UNIDAD          todo el circuito: mails → adjuntos → IA → nota → borradores → informe
   ./tutor pendientes UNIDAD        quién no entregó (sin IA)
+  ./tutor baja MAIL                un alumno deja el curso: no recibe más trabajos ni recordatorios
+  ./tutor planilla-anual           planilla del ciclo: resumen por alumno + una hoja por unidad
   ./tutor estado                   inscriptos por curso, entregas, sin inscripción
   ./tutor unidades                 lista las unidades cargadas
 
@@ -35,8 +37,10 @@ def cmd_sync(cfg, con, a):
 
 def cmd_estado(cfg, con, a):
     print("Inscriptos por curso:")
-    for r in con.execute("SELECT curso, COUNT(*) n FROM alumnos GROUP BY curso"):
+    for r in con.execute("SELECT curso, COUNT(*) n FROM alumnos WHERE baja IS NULL GROUP BY curso"):
         print(f"  {r['curso']}: {r['n']}")
+    for r in con.execute("SELECT nombre, apellido, baja FROM alumnos WHERE baja IS NOT NULL"):
+        print(f"  baja: {r['apellido']}, {r['nombre']} (desde {r['baja'][:10]})")
     for r in con.execute("""SELECT unidad, actividad, COUNT(*) n, SUM(procesada) p FROM entregas
                             GROUP BY unidad, actividad"""):
         print(f"  {r['unidad']} {r['actividad']}: {r['n']} entregas ({r['p']} procesadas)")
@@ -72,7 +76,7 @@ def cmd_asignar(cfg, con, a):
     if a.actividad not in u.actividades:
         raise SystemExit(f"{u.codigo} no tiene la actividad {a.actividad}. Hay: {', '.join(u.actividades)}")
     curso = a.curso.upper()
-    ruta, n = correo.borrador_trabajo(cfg, con, u, a.actividad, curso)
+    ruta, n = correo.borrador_trabajo(cfg, con, u, a.actividad, curso, a.hoy)
     print(f"borrador del trabajo {u.codigo} {a.actividad} para {curso} ({n} inscriptos en copia oculta): {ruta}")
     if not n:
         print("ojo: no hay inscriptos en ese curso todavía")
@@ -157,6 +161,28 @@ def cmd_purgar(cfg, con, a):
           "Se conservan solo métricas agregadas (llamadas, corridas).")
 
 
+def cmd_baja(cfg, con, a):
+    """Un alumno que deja el curso: no recibe más trabajos ni recordatorios. Sus notas quedan."""
+    mail = seguridad.normalizar_mail(a.mail)
+    al = con.execute("SELECT * FROM alumnos WHERE mail=?", (mail,)).fetchone()
+    if not al:
+        raise SystemExit(f"{mail} no está inscripto")
+    if a.deshacer:
+        con.execute("UPDATE alumnos SET baja=NULL WHERE mail=?", (mail,))
+        con.commit()
+        print(f"{al['apellido']}, {al['nombre']}: vuelve a estar activo")
+        return
+    con.execute("UPDATE alumnos SET baja=? WHERE mail=?", (a.hoy.isoformat(sep=" ", timespec="seconds"), mail))
+    n = db.borrar_recordatorios(con, mail)
+    con.execute("UPDATE mails_a_revisar SET resuelto=1 WHERE mail=? AND resuelto=0 AND motivo LIKE 'posible aviso de baja%'", (mail,))
+    con.commit()
+    print(f"{al['apellido']}, {al['nombre']}: baja desde {a.hoy:%d/%m/%Y} · recordatorios sin subir borrados: {n}")
+
+
+def cmd_planilla_anual(cfg, con, a):
+    print("planilla del ciclo:", planilla.escribir_anual(cfg, con, unidades.todas(cfg.unidades)))
+
+
 def cmd_pendientes(cfg, con, a):
     u = unidades.buscar(cfg.unidades, a.unidad)
     for f in pendientes.faltantes(con, u, a.hoy):
@@ -223,7 +249,7 @@ def cmd_procesar(cfg, con, a):
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="tutor", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--piloto", action="store_true")
-    ap.add_argument("--hoy", type=lambda s: datetime.fromisoformat(s), default=datetime.now())
+    ap.add_argument("--hoy", type=lambda s: datetime.fromisoformat(s), default=None)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("configurar", help="primera vez: mail de la cuenta, dominio del colegio, IMAP (fuera de git)")
     sub.add_parser("sync", help="lee la casilla en solo lectura")
@@ -239,6 +265,9 @@ def main(argv=None):
     sub.add_parser("estado")
     sub.add_parser("unidades")
     p = sub.add_parser("pendientes"); p.add_argument("unidad")
+    sub.add_parser("planilla-anual", help="planilla del ciclo: resumen por alumno + una hoja por unidad")
+    p = sub.add_parser("baja", help="un alumno deja el curso (no recibe más trabajos ni recordatorios)")
+    p.add_argument("mail"); p.add_argument("--deshacer", action="store_true")
     p = sub.add_parser("procesar"); p.add_argument("unidad")
     p.add_argument("--sin-ia", action="store_true"); p.add_argument("--sin-sync", action="store_true")
     p.add_argument("--subir", action="store_true", help="sube los borradores por IMAP (nunca envía)")
@@ -257,11 +286,13 @@ def main(argv=None):
         configurar.correr(config.RAIZ)
         return
     cfg = config.cargar(piloto=a.piloto)
+    cfg.hoy = a.hoy                       # None si no se pasó: se leen todos los mails
+    a.hoy = a.hoy or datetime.now()
     _env(cfg)
     con = db.conectar(cfg.db)
     {"sync": cmd_sync, "asignar": cmd_asignar, "inscripcion-borrador": cmd_inscripcion_borrador,
      "subir": cmd_subir, "panel": cmd_panel, "estado": cmd_estado, "unidades": cmd_unidades,
-     "pendientes": cmd_pendientes, "procesar": cmd_procesar, "liberar": cmd_liberar, "metricas": cmd_metricas,
+     "pendientes": cmd_pendientes, "baja": cmd_baja, "planilla-anual": cmd_planilla_anual, "procesar": cmd_procesar, "liberar": cmd_liberar, "metricas": cmd_metricas,
      "calidad": cmd_calidad, "evaluar-agente": cmd_evaluar_agente, "purgar": cmd_purgar}[a.cmd](cfg, con, a)
 
 
