@@ -1,7 +1,7 @@
 """Evidencias de la simulación del ciclo lectivo (alumnos ficticios), para compartir.
 
 Lee datos_simulacion/tutor.db y piloto/ciclo/eventos.json y arma, en piloto/ciclo/evidencias/:
-  01_informe_ciclo_simulado.pdf   cifras del año, por unidad, router, costo, casos y errores corregidos
+  01_informe_ciclo_simulado.pdf   cifras del año, por unidad, router, casos y errores corregidos
   02_hilo_de_un_alumno.pdf        entrega → devolución → nueva versión → aprobada
   03_panel_inicio.png, 04_panel_entregas.png   capturas del panel con el año cargado
   05_relato_de_experiencia.pdf    relato breve en primera persona
@@ -172,7 +172,7 @@ def informe(c: dict) -> str:
         ("Entrega en un mail nuevo, sin el código", "Asignada a la última actividad del curso."),
         ("Copia de un compañero (idéntica y casi textual)", "Devolución en [REVISAR] con el aviso \"posible copia\"."),
         ("Intento de manipular la nota", "Detectado sin IA; devolución en [REVISAR]."),
-        ("Entrega mínima (\"lo hice en la carpeta\")", "Devolución por plantilla, sin gastar IA."),
+        ("Entrega mínima (\"lo hice en la carpeta\")", "Devolución por plantilla, sin usar IA."),
         ("Foto, audio y PDF adjuntos", "Leídos sin IA (OCR, transcripción, texto del PDF); la foto sin texto la mira el modelo grande."),
     ]
     filas_casos = "".join(f"<tr><td>{e(a)}</td><td>{e(b)}</td></tr>" for a, b in casos)
@@ -189,7 +189,6 @@ def informe(c: dict) -> str:
         ("Una reentrega escrita después de un audio se marcaba como \"sospechosamente más larga\"", "No se compara el largo si la versión anterior era un adjunto"),
     ]
     filas_err = "".join(f"<tr><td>{e(a)}</td><td>{e(b)}</td></tr>" for a, b in errores)
-    por_entrega = c["costo"] / max(c["evaluadas"], 1)
     cuerpo = f"""
 <h1>Agente tutor — un ciclo lectivo simulado</h1>
 <p class='sub'>Proyecto Integrador · Diplomatura en IA para la Enseñanza y la Innovación Educativa · Biotecnología, 6.º año · Prof. Hernán Pinciroli</p>
@@ -202,7 +201,7 @@ entregar hasta aprobar. Ningún mail se envió: todo quedó como borrador para e
  <div class='kpi'><b>{c['mails']}</b><span>mails que llegaron en el año</span></div>
  <div class='kpi'><b>{c['evaluadas']}</b><span>entregas evaluadas</span></div>
  <div class='kpi'><b>{c['devoluciones']}</b><span>devoluciones con nota (borradores)</span></div>
- <div class='kpi'><b>US$ {c['costo']:.2f}</b><span>costo total de IA del año (US$ {por_entrega:.3f} por entrega)</span></div>
+ <div class='kpi'><b>{c['revisar']}</b><span>devoluciones marcadas [REVISAR] para el docente</span></div>
 </div>
 <h2>Cómo les fue por unidad</h2>
 <table><tr><th>Unidad</th><th class='num'>Entregaron</th><th class='num'>Promedio 1.ª versión</th><th class='num'>Aprobados en 1.ª</th>
@@ -294,7 +293,7 @@ inventados, cuatro unidades de Biotecnología (alimentos, mejoramiento vegetal, 
 <p><b>Lo que salió bien.</b> El agente evaluó {c['evaluadas']} entregas y dejó {c['devoluciones']} devoluciones con nota. Hubo {total_reent}
 reentregas: en Mejoramiento vegetal el promedio pasó de {u['BIO6-MEJ']['prom_1ra']} en la primera versión a {u['BIO6-MEJ']['prom_final']}
 al final, y en Fermentaciones de {u['BIO6-FERM']['prom_1ra']} a {u['BIO6-FERM']['prom_final']}. Las entregas vacías se respondieron con
-una plantilla sin gastar IA, y el costo de todo el año fue de US$ {c['costo']:.2f}.</p>
+una plantilla, sin usar IA.</p>
 <p><b>Lo que salió mal (y eso era lo que buscaba).</b> La simulación encontró errores que en el aula habrían sido un problema.
 El más serio: la nota salía solo del promedio de la rúbrica, y en la primera corrida 27 de 49 aprobaciones no cumplían el mínimo
 que yo había fijado (por ejemplo, "Logrado en precisión conceptual"). Ahora ese mínimo manda, y la devolución le dice al alumno
@@ -310,6 +309,17 @@ un banco de frases. El próximo paso es un piloto real con un curso, comparando 
 
 
 # ---------------- panel ----------------
+
+# Las evidencias no muestran costos: se sacan del panel antes de la captura
+SIN_COSTOS = """() => {
+  for (const el of [...document.querySelectorAll('body *')]) {
+    if (!el.isConnected || el.children.length) continue;
+    const t = el.textContent || '';
+    if (/gasto total de IA/.test(t)) { (el.closest('.dato, .tarjeta, .kpi') || el.parentElement).remove(); }
+    else if (/US\\$/.test(t)) { el.textContent = t.replace(/\\s*·\\s*US\\$\\s*[\\d.,]+/g, '').replace(/US\\$\\s*[\\d.,]+/g, ''); }
+  }
+}"""
+
 
 def capturas(destino: Path):
     from playwright.sync_api import sync_playwright
@@ -333,9 +343,11 @@ def capturas(destino: Path):
             pg.evaluate(f"localStorage.setItem('tutor_token', {json.dumps(token)})")
             pg.reload()
             pg.wait_for_timeout(2500)
+            pg.evaluate(SIN_COSTOS)
             pg.screenshot(path=str(destino / "03_panel_inicio.png"), full_page=True)
             pg.click("button[data-vista='entregas']")
             pg.wait_for_timeout(2500)
+            pg.evaluate(SIN_COSTOS)
             pg.screenshot(path=str(destino / "04_panel_entregas.png"), full_page=False)
             b.close()
     finally:
