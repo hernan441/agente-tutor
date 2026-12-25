@@ -198,3 +198,21 @@ def test_asistente_sin_herramientas_y_sin_envio():
     assert "smtplib" not in src
     acciones = src.split("def validar_accion")[1].split("class Trabajos")[0]
     assert "purgar" not in acciones
+
+
+def test_corregir_casos(panel, tmp_path, monkeypatch):
+    copia = tmp_path / "casos.csv"
+    copia.write_bytes((RAIZ / "evals/casos.csv").read_bytes())
+    monkeypatch.setattr(servidor, "ruta_casos", lambda cfg: copia)
+    assert pedir(panel[0], "/api/casos", token=None)[0] == 401
+    antes = pedir(panel[0], "/api/casos")[1]["casos"]
+    assert [k["codigo"] for k in antes[0]["criterios"]] == ["C1", "C4"]              # A1, sin C5: no trae pregunta
+    assert [k["codigo"] for k in antes[4]["criterios"]] == ["C1", "C2", "C3", "C4"]  # A4
+    assert pedir(panel[0], "/api/casos", {"id": "1", "criterio": "C4", "nivel": "Logrado"})[0] == 200
+    assert pedir(panel[0], "/api/casos", {"id": "1", "comentario": "Bien, \"ojo\"\ncon la FDA"})[0] == 200
+    for malo in ({"id": "1", "criterio": "C2", "nivel": "Logrado"}, {"id": "1", "criterio": "C1", "nivel": "10"}):
+        assert pedir(panel[0], "/api/casos", malo)[0] == 400
+    assert pedir(panel[0], "/api/casos", {"id": "99", "criterio": "C1", "nivel": "Logrado"})[0] == 404
+    desp = pedir(panel[0], "/api/casos")[1]["casos"]
+    assert desp[0]["criterios"][1]["elegido"] == "Logrado" and "FDA" in desp[0]["comentario"]
+    assert [c["respuesta"] for c in desp] == [c["respuesta"] for c in antes] and desp[1:] == antes[1:]

@@ -34,6 +34,7 @@
         <button data-vista="borradores">✉️ Borradores <span class="badge" id="b-borradores"></span></button>
         <button data-vista="revisar">⚠️ Mails a revisar <span class="badge" id="b-revisar"></span></button>
         <button data-vista="informe">📊 Informe</button>
+        <button data-vista="casos">🎯 Corregir casos <span class="badge" id="b-casos"></span></button>
         <button data-vista="chat">💬 Chat</button>
         <button data-vista="ajustes">⚙️ Ajustes</button>
       </nav>
@@ -110,6 +111,15 @@
       <section data-vista="informe" hidden>
         <header><h2>Informe</h2><div class="fila"><select id="i-unidad" aria-label="Unidad"></select><button class="sec" id="btn-planilla">⬇️ Planilla de notas (.xlsx)</button></div></header>
         <div class="tarjeta md" id="informe-txt"></div>
+      </section>
+
+      <!-- CASOS -->
+      <section data-vista="casos" hidden>
+        <header><h2>Corregir casos</h2><span class="tenue">Poné el nivel que le pondrías vos. Se guarda solo.</span></header>
+        <div id="casos-puntos" class="puntos"></div>
+        <div id="caso"></div>
+        <div class="tarjeta" id="casos-fin"></div>
+        <div class="tarjeta md" id="casos-resultado" hidden></div>
       </section>
 
       <!-- CHAT -->

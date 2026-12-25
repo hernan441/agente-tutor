@@ -8,6 +8,7 @@
 - Nunca envía mails (lo que corre es el CLI, que solo deja borradores).
 """
 
+import csv
 import hmac
 import json
 import os
@@ -109,6 +110,8 @@ def validar_accion(cfg, a: dict) -> tuple[list, str]:
         except (TypeError, ValueError):
             raise ValueError("id inválido")
         return ["liberar", str(i)], f"Liberar la entrega #{i}"
+    if nombre == "evaluar_agente":
+        return ["evaluar-agente"], "Comparar al agente con tus correcciones"
     raise ValueError(f"acción no permitida: {str(nombre)[:20]}")
 
 
@@ -352,6 +355,70 @@ def guardar_clave(cfg, d: dict) -> dict:
     return {"ok": True}
 
 
+# ---------------- casos para corregir (evals/casos.csv, entregas ficticias) ----------------
+
+LOCK_CASOS = threading.Lock()
+
+
+def ruta_casos(cfg) -> Path:
+    return cfg.raiz / "evals" / "casos.csv"
+
+
+def _leer_casos(cfg) -> tuple[list, list]:
+    with open(ruta_casos(cfg), newline="", encoding="utf-8-sig") as f:
+        r = csv.DictReader(f)
+        return list(r), list(r.fieldnames or [])
+
+
+def _criterios_caso(u, c: dict) -> list:
+    """Los de la actividad. C5 (la pregunta del alumno) solo si el caso trae una pregunta."""
+    return [k for k in u.actividades[c["actividad"]].criterios if k in u.rubrica and (k != "C5" or c.get("pregunta"))]
+
+
+def casos(cfg) -> dict:
+    us = unidades.todas(cfg.unidades)
+    out = []
+    for c in _leer_casos(cfg)[0]:
+        u = us.get(c["unidad"])
+        if not u or c["actividad"] not in u.actividades:
+            continue
+        a = u.actividades[c["actividad"]]
+        out.append({"id": c["caso_id"], "alumno": c["nombre"], "unidad": u.codigo, "actividad": a.codigo, "actividad_nombre": a.nombre,
+                    "consigna": a.consigna, "esperado": a.esperado, "respuesta": c["respuesta"], "uso_ia": c["uso_ia"],
+                    "autoevaluacion": c["autoevaluacion"], "comentario": c.get("comentario_docente") or "",
+                    "criterios": [{"codigo": k, "nombre": u.rubrica[k]["nombre"], "niveles": u.rubrica[k]["niveles"],
+                                   "elegido": c.get("docente_" + k) or ""} for k in _criterios_caso(u, c)]})
+    res = sorted((cfg.raiz / "evals" / "resultados").glob("*.md"))
+    return {"casos": out, "resultado": res[-1].read_text(encoding="utf-8") if res else ""}
+
+
+def guardar_caso(cfg, d: dict) -> dict:
+    """Guarda un nivel ({id, criterio, nivel}; nivel vacío = borrar) o el comentario ({id, comentario})."""
+    with LOCK_CASOS:
+        filas, campos = _leer_casos(cfg)
+        c = next((x for x in filas if x["caso_id"] == str(d.get("id", ""))), None)
+        if not c:
+            raise LookupError("no existe ese caso")
+        if "comentario" in d:
+            texto = seguridad.limpiar_texto(str(d["comentario"]))[:2000]
+            c["comentario_docente"] = "'" + texto if texto[:1] in ("=", "+", "@") else texto  # que Excel no lo tome como fórmula
+        else:
+            u = unidades.todas(cfg.unidades).get(c["unidad"])
+            if not u or d.get("criterio") not in _criterios_caso(u, c) or "docente_" + d["criterio"] not in campos:
+                raise ValueError("ese criterio no se evalúa en este caso")
+            if d.get("nivel") not in ("", *unidades.NIVELES):
+                raise ValueError("nivel inválido")
+            c["docente_" + d["criterio"]] = d["nivel"]
+        ruta = ruta_casos(cfg)
+        tmp = ruta.with_suffix(".tmp")
+        with open(tmp, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, campos, lineterminator="\n")
+            w.writeheader()
+            w.writerows(filas)
+        os.replace(tmp, ruta)
+    return {"ok": True}
+
+
 # ---------------- chat ----------------
 
 def foto_estado(cfg) -> dict:
@@ -486,6 +553,8 @@ def crear_servidor(cfg, puerto: int, token: str, host: str = "127.0.0.1") -> Thr
                     return self._json(200, {"texto": informe_ultimo(cfg, q.get("unidad", ""))})
                 if p == "/api/mails_revisar":
                     return self._json(200, mails_revisar(cfg))
+                if p == "/api/casos":
+                    return self._json(200, casos(cfg))
                 if p == "/api/ajustes":
                     return self._json(200, ajustes(cfg))
                 if p == "/api/trabajo":
@@ -534,6 +603,8 @@ def crear_servidor(cfg, puerto: int, token: str, host: str = "127.0.0.1") -> Thr
                     return self._json(200, editar_devolucion(cfg, d))
                 if p == "/api/mails_revisar/resolver":
                     return self._json(200, resolver_mail(cfg, d))
+                if p == "/api/casos":
+                    return self._json(200, guardar_caso(cfg, d))
                 if p == "/api/inscribir":
                     return self._json(200, inscribir_manual(cfg, d))
                 if p == "/api/clave_imap":

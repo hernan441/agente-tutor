@@ -1,5 +1,5 @@
 // Primero la red: los cambios llegan solos. Solo se guarda la cáscara (nunca datos de /api/).
-const CACHE = "tutor-panel-v1";
+const CACHE = "tutor-panel-v2";
 const CASCARA = ["./", "index.html", "estilo.css", "app.js", "icono.svg", "manifest.json"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CASCARA))); self.skipWaiting(); });
 self.addEventListener("activate", (e) => {

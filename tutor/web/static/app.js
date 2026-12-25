@@ -1,5 +1,5 @@
 // Panel del agente tutor. Los datos de alumnos viven solo en memoria: en el navegador se guarda únicamente el token.
-const APP_NUM = 1;
+const APP_NUM = 2;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 let TOKEN = "";
@@ -60,7 +60,7 @@ function irA(vista) {
   $$("nav button").forEach((b) => b.classList.toggle("activo", b.dataset.vista === vista));
   $$("main > section").forEach((s) => (s.hidden = s.dataset.vista !== vista));
   return ({ inicio: cargarInicio, alumnos: cargarAlumnos, entregas: cargarEntregas, borradores: cargarBorradores,
-     revisar: cargarRevisar, informe: cargarInforme, ajustes: cargarAjustes, chat: () => $("#msg").focus() })[vista]?.();
+     revisar: cargarRevisar, informe: cargarInforme, casos: cargarCasos, ajustes: cargarAjustes, chat: () => $("#msg").focus() })[vista]?.();
 }
 
 function llenarUnidades(sel, conTodas = false) {
@@ -231,6 +231,58 @@ async function bajarPlanilla() {
   a.click(); setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
+// ---------- casos para corregir ----------
+let CASOS = [], iCaso = 0;
+const faltan = (c) => c.criterios.filter((k) => !k.elegido).length;
+async function cargarCasos() {
+  const r = await api("/api/casos");
+  CASOS = r.casos;
+  const i = CASOS.findIndex(faltan);
+  iCaso = i < 0 ? 0 : i;
+  $("#casos-resultado").hidden = !r.resultado;
+  $("#casos-resultado").innerHTML = md(r.resultado);
+  pintarCaso();
+}
+function pintarAvance() {
+  const total = CASOS.reduce((a, c) => a + faltan(c), 0);
+  $("#b-casos").textContent = total || "";
+  $("#casos-puntos").innerHTML = CASOS.map((c, i) => `<button data-caso="${i}" class="${i === iCaso ? "actual" : ""} ${faltan(c) ? "" : "hecho"}" aria-label="Caso ${i + 1}${faltan(c) ? "" : ", corregido"}">${faltan(c) ? i + 1 : "✓"}</button>`).join("");
+  $("#casos-fin").innerHTML = total ? `<span class="tenue">Te faltan ${total} niveles en ${CASOS.filter(faltan).length} casos. Podés cortar y seguir después.</span>`
+    : '<div class="fila"><b>¡Listo, corregiste todos!</b> <button class="primario" id="btn-evaluar">🎯 Comparar con el agente</button><span class="tenue">Usa IA: tarda un par de minutos y cuesta centavos.</span></div>';
+}
+function pintarCaso() {
+  const c = CASOS[iCaso];
+  if (!c) { $("#caso").innerHTML = '<div class="tarjeta tenue">No hay casos cargados.</div>'; return; }
+  $("#caso").innerHTML = `<div class="tarjeta">
+      <h3>Caso ${iCaso + 1} de ${CASOS.length} · ${esc(c.alumno)} · ${esc(c.actividad)} ${esc(c.actividad_nombre)}</h3>
+      <details><summary>Ver la consigna y qué se espera</summary><div class="previo">${esc(c.consigna)}</div><div class="previo tenue">${esc(c.esperado)}</div></details>
+      <blockquote>${esc(c.respuesta)}</blockquote>
+      <p><b>Uso de IA:</b> ${esc(c.uso_ia || "—")}</p>
+      <p><b>Autoevaluación:</b> ${esc(c.autoevaluacion || "—")}</p>
+    </div>
+    ${c.criterios.map((k) => `<div class="tarjeta criterio"><h3>${esc(k.codigo)} · ${esc(k.nombre)}</h3><div class="niveles">
+      ${Object.entries(k.niveles).map(([n, d]) => `<button data-crit="${esc(k.codigo)}" data-nivel="${esc(n)}" aria-pressed="${k.elegido === n}"><b>${esc(n)}</b><span>${esc(d)}</span></button>`).join("")}
+    </div></div>`).join("")}
+    <div class="tarjeta"><label>Comentario (opcional)<textarea id="caso-com" rows="2">${esc(c.comentario)}</textarea></label>
+      <div class="fila"><button class="sec" data-mover="-1" ${iCaso ? "" : "disabled"}>← Anterior</button>
+      <button class="primario" data-mover="1" ${iCaso < CASOS.length - 1 ? "" : "disabled"}>Siguiente →</button><span id="caso-msg" class="tenue"></span></div></div>`;
+  pintarAvance();
+}
+async function guardarCaso(cuerpo) {
+  const msg = $("#caso-msg");
+  try { await post("/api/casos", cuerpo); msg.className = "tenue"; msg.textContent = "Guardado ✓"; return true; }
+  catch (e) { msg.className = "error"; msg.textContent = "No se guardó: " + e.message; return false; }
+}
+async function elegirNivel(b) {
+  const c = CASOS[iCaso], k = c.criterios.find((x) => x.codigo === b.dataset.crit);
+  const nivel = k.elegido === b.dataset.nivel ? "" : b.dataset.nivel;   // tocar de nuevo = borrar
+  if (!await guardarCaso({ id: c.id, criterio: k.codigo, nivel })) return;
+  k.elegido = nivel;
+  if (c === CASOS[iCaso]) $$(`[data-crit="${k.codigo}"]`).forEach((x) => x.setAttribute("aria-pressed", x.dataset.nivel === nivel));
+  pintarAvance();
+}
+function moverCaso(i) { iCaso = i; pintarCaso(); scrollTo(0, 0); }
+
 // ---------- chat ----------
 function burbuja(rol, texto, propuesta) {
   const b = document.createElement("div");
@@ -295,6 +347,7 @@ async function entrar() {
   try {
     await cargarInicio();
     $("#login").hidden = true; $("#app").hidden = false;
+    if (location.hash === "#casos") await irA("casos");
   } catch (e) { if (e.message !== "token inválido") mostrarLogin(e.message); }
 }
 
@@ -327,6 +380,18 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (err) { alert(err.message); }
   };
   $("#i-unidad").onchange = cargarInforme;
+  $("#casos-puntos").onclick = (e) => { const b = e.target.closest("[data-caso]"); if (b) moverCaso(Number(b.dataset.caso)); };
+  $("#caso").onclick = (e) => {
+    const n = e.target.closest("[data-nivel]"), m = e.target.closest("[data-mover]");
+    if (n) elegirNivel(n); else if (m) moverCaso(iCaso + Number(m.dataset.mover));
+  };
+  $("#caso").onchange = async (e) => {
+    if (e.target.id !== "caso-com") return;
+    const c = CASOS[iCaso], comentario = e.target.value;
+    c.comentario = comentario;
+    await guardarCaso({ id: c.id, comentario });
+  };
+  $("#casos-fin").onclick = (e) => { if (e.target.id === "btn-evaluar") accion({ accion: "evaluar_agente" }); };
   $("#btn-planilla").onclick = () => bajarPlanilla().catch((e) => alert(e.message));
   $("#form-chat").onsubmit = enviarChat;
   $("#form-clave").onsubmit = async (e) => {

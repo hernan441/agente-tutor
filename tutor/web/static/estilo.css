@@ -123,3 +123,19 @@ td.num { font-variant-numeric: tabular-nums; text-align: right; }
   main { padding: 16px; }
   .chat { height: 70vh; }
 }
+
+.puntos { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.puntos button { min-width: 40px; height: 40px; padding: 0; border-radius: 20px; font-weight: 600; }
+.puntos button.hecho { background: var(--ok-fondo); color: var(--ok); border-color: transparent; }
+.puntos button.actual { outline: 2px solid var(--acento); outline-offset: 1px; }
+#caso blockquote { margin: 12px 0; padding: 12px 14px; background: var(--fondo); border-left: 4px solid var(--acento); border-radius: 6px; font-size: 1.05rem; white-space: pre-wrap; }
+#caso p { margin: 4px 0; }
+#caso summary { cursor: pointer; color: var(--acento); }
+#caso .previo { white-space: pre-wrap; margin-top: 8px; }
+#caso textarea { display: block; width: 100%; margin: 6px 0 12px; resize: vertical; }
+.niveles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.niveles button { text-align: left; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; }
+.niveles button span { font-size: .86rem; color: var(--tenue); }
+.niveles button[aria-pressed="true"] { background: var(--acento-2); border-color: var(--acento); box-shadow: inset 0 0 0 1px var(--acento); }
+.niveles button[aria-pressed="true"] b::before { content: "✓ "; }
+@media (max-width: 900px) { .niveles { grid-template-columns: 1fr; } }

@@ -160,6 +160,7 @@ sino **saber preguntar, detectar errores y sostener el esfuerzo**. Por eso el ag
 `./tutor.sh panel` abre un panel para manejar todo sin terminal (`./tutor.sh --piloto panel` lo muestra con los datos ficticios):
 - **Inicio:** estado (inscriptos, entregas sin procesar, [REVISAR], cuarentena, mails a revisar, gasto) y botones para leer la casilla, procesar, asignar un trabajo, armar la inscripción y subir borradores.
 - **Alumnos** con su legajo, **Entregas y notas** (versiones y estado), **Borradores** (revisar y editar antes de subir), **Mails a revisar** (inscribir a mano o descartar), **Informe** y planilla.
+- **Corregir casos:** el docente pone su nivel a entregas ficticias, con la rúbrica a la vista, y compara al agente con su criterio.
 - **Chat:** un asistente que contesta sobre el estado ("¿quién no entregó la A4?") y, si le pedís algo ("asigná la A4 a 6A"), te lo deja como botón. **No ejecuta nada solo y no tiene herramientas.**
 
 Escucha solo en `127.0.0.1` y pide el token de `.env` (`TUTOR_PANEL_TOKEN`, lo genera el primer arranque). Para usarlo desde otra compu
@@ -208,6 +209,6 @@ unidades/           una carpeta por unidad: unidad.md + clase.md
 plantillas/         plantilla de unidad y formato de devolución
 evals/              casos para que el docente corrija + resultados
 piloto/             mails ficticios (buzon/*.eml) y ejemplos de salida
-tests/              162 tests (sin IA)
+tests/              163 tests (sin IA)
 SECURITY.md         amenazas y defensas
 ```
