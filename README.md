@@ -208,6 +208,6 @@ unidades/           una carpeta por unidad: unidad.md + clase.md
 plantillas/         plantilla de unidad y formato de devolución
 evals/              casos para que el docente corrija + resultados
 piloto/             mails ficticios (buzon/*.eml) y ejemplos de salida
-tests/              137 tests (sin IA)
+tests/              162 tests (sin IA)
 SECURITY.md         amenazas y defensas
 ```

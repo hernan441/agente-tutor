@@ -100,7 +100,7 @@ CREATE TABLE IF NOT EXISTS llamadas (
     version_prompt TEXT
 );
 CREATE TABLE IF NOT EXISTS cache_evaluaciones (
-    clave TEXT PRIMARY KEY,      -- huella(texto) + unidad + actividad + versión del prompt
+    clave TEXT PRIMARY KEY,      -- huella de entrega + consigna + rúbrica + versión del prompt
     json TEXT NOT NULL,
     creado_en TEXT NOT NULL
 );

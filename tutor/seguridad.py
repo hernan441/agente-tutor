@@ -116,6 +116,33 @@ def huella(texto: str) -> str:
     return hashlib.sha1(" ".join(palabras).encode()).hexdigest() if len(palabras) >= 8 else ""
 
 
+def adjuntos_de(fila) -> frozenset:
+    """Huella del contenido de cada adjunto (el nombre no importa)."""
+    out = set()
+    for r in (fila["archivos"] or "").splitlines():
+        p = Path(r)
+        out.add(hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else f"falta:{r}")
+    return frozenset(out)
+
+
+def _resto(fila) -> list:
+    """Lo que acompaña al trabajo (uso de IA, autoevaluación, pregunta, cambios), normalizado."""
+    return [re.findall(r"[a-z0-9]+", _sin_tildes(fila[k] or "")) for k in ("uso_ia", "autoevaluacion", "pregunta", "cambios")]
+
+
+def es_reenvio(f, otra) -> bool:
+    """Dos entregas del MISMO alumno con igual texto: ¿es el mismo trabajo? No lo es si cambió algún adjunto
+    o si, en la misma actividad, completó la autoevaluación, la pregunta, etc."""
+    if adjuntos_de(f) != adjuntos_de(otra):
+        return False
+    return f["actividad"] != otra["actividad"] or _resto(f) == _resto(otra)
+
+
+def es_saludo(f, otra) -> bool:
+    """Dos alumnos con igual texto corto y adjuntos distintos: "le mando el trabajo adjunto" no es una copia."""
+    return len((f["respuesta"] or "").split()) < MIN_PALABRAS_COPIA and adjuntos_de(f) != adjuntos_de(otra)
+
+
 UMBRAL_COPIA = 0.90     # similitud entre textos de dos alumnos a partir de la cual se marca (lo decide el docente)
 MIN_PALABRAS_COPIA = 25
 
@@ -183,12 +210,16 @@ def revisar_entregas(cfg, con, unidad_codigo: str) -> dict:
         # duplicado del mismo alumno
         h = huella(f["respuesta"])
         if not motivo and h:
-            for otra in con.execute("""SELECT id, mail, respuesta FROM entregas WHERE unidad=? AND id != ?
+            for otra in con.execute("""SELECT * FROM entregas WHERE unidad=? AND id != ?
                                        AND estado != 'cuarentena' AND id < ?""", (f["unidad"], eid, eid)):
                 if huella(otra["respuesta"]) == h:
                     if otra["mail"] == mail:
+                        if not es_reenvio(f, otra):
+                            continue
                         motivo = "entrega duplicada"
                     else:
+                        if es_saludo(f, otra):
+                            continue
                         flags.append(f"texto_identico_a:{otra['mail']}")
                         stats["texto_identico"] += 1
                     break

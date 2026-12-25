@@ -11,7 +11,7 @@ para subirlo a tu casilla: agregá --subir (queda como borrador, no se envía)
 Inscriptos por curso:
   6A: 14
 Rechazos:
-  pedro.gomez.ficticio@gmail.com (inscripcion): dominio gmail.com no es del colegio
+  pedro.gomez.ficticio@correo.example (inscripcion): dominio correo.example no es del colegio
 
 ## 08/03/2027 09:00 · ./tutor.sh asignar BIO6-ALIM A1 --curso 6A
 borrador del trabajo BIO6-ALIM A1 para 6A (14 inscriptos en copia oculta): /srv/datos/Claude/Projects/GREY Educacion/agente-tutor/datos_simulacion/borradores/trabajos/BIO6-ALIM_A1_6A.eml
@@ -172,7 +172,7 @@ Inscriptos por curso:
   BIO6-MEJ A1: 15 entregas (14 procesadas)
   BIO6-MEJ A2: 30 entregas (30 procesadas)
 Rechazos:
-  pedro.gomez.ficticio@gmail.com (inscripcion): dominio gmail.com no es del colegio
+  pedro.gomez.ficticio@correo.example (inscripcion): dominio correo.example no es del colegio
 Mails a revisar (no se procesaron):
   2027-03-08 12:00 martina.sosa@ejemplo.edu — «Pregunta»: parece una consulta, no una entrega: respondela vos
   2027-08-02 11:00 santiago.aguilera@ejemplo.edu — «Me cambio de colegio»: posible aviso de baja: si deja el curso, ./tutor.sh baja MAIL
@@ -355,14 +355,14 @@ Inscriptos por curso:
   BIO6-FERM A2: 28 entregas (27 procesadas)
   BIO6-MEJ A1: 15 entregas (14 procesadas)
   BIO6-MEJ A2: 30 entregas (30 procesadas)
-Entregas SIN inscripción: nico.funes.ficticio@gmail.com
+Entregas SIN inscripción: nico.funes.ficticio@correo.example
 Rechazos:
-  pedro.gomez.ficticio@gmail.com (inscripcion): dominio gmail.com no es del colegio
+  pedro.gomez.ficticio@correo.example (inscripcion): dominio correo.example no es del colegio
 Mails a revisar (no se procesaron):
   2027-03-08 12:00 martina.sosa@ejemplo.edu — «Pregunta»: parece una consulta, no una entrega: respondela vos
 En cuarentena (no van a la IA; liberar con ./tutor.sh liberar ID):
   #50 valentina.ojeda@ejemplo.edu A1: entrega duplicada
-  #109 nico.funes.ficticio@gmail.com A2: dominio gmail.com no es del colegio
+  #109 nico.funes.ficticio@correo.example A2: dominio correo.example no es del colegio
 
 ## 29/11/2027 18:00 · ./tutor.sh metricas
 # Métricas del tutor

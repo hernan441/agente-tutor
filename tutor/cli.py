@@ -17,6 +17,7 @@ Opciones: --piloto (mails de prueba de piloto/buzon, sin IMAP) · --hoy AAAA-MM-
 import argparse
 import json
 import os
+import time
 from datetime import datetime
 
 from . import adjuntos, config, correo, db, evals, ia, informe, lote, motor, observabilidad, pendientes, planilla, seguridad, sync, unidades
@@ -129,7 +130,11 @@ def cmd_evaluar_agente(cfg, con, a):
 def cmd_purgar(cfg, con, a):
     """Retención de datos: borra o anonimiza un ciclo lectivo cerrado."""
     ids = [r[0] for r in con.execute("SELECT id FROM entregas WHERE substr(marca_temporal,1,4)=?", (str(a.ciclo),))]
-    mails = sorted({r[0] for r in con.execute("SELECT mail FROM entregas WHERE substr(marca_temporal,1,4)=?", (str(a.ciclo),))})
+    # Los que entregaron ese año y los que se inscribieron ese año y nunca entregaron
+    mails = sorted({r[0] for r in con.execute(
+        """SELECT mail FROM entregas WHERE substr(marca_temporal,1,4)=?
+           UNION SELECT mail FROM alumnos WHERE substr(inscripto_en,1,4)=? AND mail NOT IN (SELECT mail FROM entregas)""",
+        (str(a.ciclo), str(a.ciclo)))})
     if not a.confirmar:
         print(f"Ciclo {a.ciclo}: {len(ids)} entregas de {len(mails)} alumnos. "
               f"Agregá --confirmar para {'anonimizar' if a.anonimizar else 'borrar'} (no se puede deshacer).")
@@ -138,17 +143,24 @@ def cmd_purgar(cfg, con, a):
     if a.anonimizar:
         for i, m in enumerate(mails, 1):
             anon = f"alumno{i:03d}@anonimo.local"
-            con.execute("UPDATE entregas SET mail=?, nombre=?, archivos='' WHERE mail=? AND substr(marca_temporal,1,4)=?",
+            con.execute("UPDATE entregas SET mail=?, nombre=?, archivos='', message_id=NULL, flags=NULL WHERE mail=? AND substr(marca_temporal,1,4)=?",
                         (anon, f"Alumno {i}", m, str(a.ciclo)))
-            con.execute("UPDATE devoluciones SET mail=?, cuerpo='(anonimizado)', texto_enviado=NULL WHERE mail=?", (anon, m))
+            con.execute("UPDATE devoluciones SET mail=?, asunto='(anonimizado)', cuerpo='(anonimizado)', "
+                        "ruta_eml=NULL, texto_enviado=NULL WHERE mail=?", (anon, m))
             con.execute("DELETE FROM alumnos WHERE mail=?", (m,))
         con.execute(f"UPDATE evaluaciones SET evidencia='' WHERE entrega_id IN ({marcas})", ids)
+        # Textos libres del análisis: pueden citar al alumno o nombrar a un compañero ("copia de …")
+        con.execute(f"""UPDATE analisis SET json_raw=NULL, revisar_motivo='', senal_ia_motivo='', nota_docente='',
+                        preguntas_orales=NULL WHERE entrega_id IN ({marcas})""", ids)
     else:
         for t in ("evaluaciones", "analisis", "entrega_adjuntos"):
             con.execute(f"DELETE FROM {t} WHERE entrega_id IN ({marcas})", ids)
         con.execute(f"DELETE FROM devoluciones WHERE mail IN ({','.join('?' * len(mails)) or 'NULL'})", mails)
         con.execute(f"DELETE FROM entregas WHERE id IN ({marcas})", ids)
         con.execute(f"DELETE FROM alumnos WHERE mail IN ({','.join('?' * len(mails)) or 'NULL'})", mails)
+    con.execute(f"DELETE FROM devoluciones_anteriores WHERE entrega_id IN ({marcas})", ids)
+    for t in ("mails_a_revisar", "rechazos"):
+        con.execute(f"DELETE FROM {t} WHERE substr(fecha,1,4)=?", (str(a.ciclo),))
     con.execute("DELETE FROM adjuntos WHERE sha256 NOT IN (SELECT sha256 FROM entrega_adjuntos)")
     con.execute("DELETE FROM cache_evaluaciones")
     con.commit()
@@ -156,6 +168,10 @@ def cmd_purgar(cfg, con, a):
     import shutil
     for carpeta in ("legajos", "borradores", "archivos", "cache"):
         shutil.rmtree(cfg.datos / carpeta, ignore_errors=True)
+    # Informes de ese año y planillas (con nombres; las planillas se vuelven a generar desde la base)
+    for patron in (f"*_{a.ciclo}-*.md", "calificaciones_*.xlsx"):
+        for p in (cfg.datos / "informes").glob(patron):
+            p.unlink()
     informe.escribir_legajos(cfg, con)
     print(f"Ciclo {a.ciclo}: {len(ids)} entregas {'anonimizadas' if a.anonimizar else 'borradas'}. "
           "Se conservan solo métricas agregadas (llamadas, corridas).")
@@ -286,6 +302,9 @@ def main(argv=None):
         configurar.correr(config.RAIZ)
         return
     cfg = config.cargar(piloto=a.piloto)
+    # Todo en la hora del docente, aunque el servidor esté en UTC: los mails ya se guardan en esa hora
+    os.environ["TZ"] = cfg.zona_horaria
+    time.tzset()
     cfg.hoy = a.hoy                       # None si no se pasó: se leen todos los mails
     a.hoy = a.hoy or datetime.now()
     _env(cfg)

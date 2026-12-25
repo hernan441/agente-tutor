@@ -284,7 +284,7 @@ def correr(sin_ia: bool):
     # ---- Inscripción (marzo) ----
     d0 = date(2027, 3, 1)
     tutor(en(d0, 8), "inscripcion-borrador")
-    bz.mail("Pedro Gómez <pedro.gomez.ficticio@gmail.com>", "Re: Inscripción — Biotecnología",
+    bz.mail("Pedro Gómez <pedro.gomez.ficticio@correo.example>", "Re: Inscripción — Biotecnología",
             "Nombre: Pedro\nApellido: Gómez\nCurso: 6A", en(d0, 19, 5))
     for i, al in enumerate(a for a in ALUMNOS if a.alta == d0):
         cuando = en(d0 + timedelta(days=i % 3), 18 + i % 4, 7 * i % 60)
@@ -340,7 +340,7 @@ def correr(sin_ia: bool):
                 cuando = asign + timedelta(days=1 + al.idx % 3, hours=9 + al.idx % 5, minutes=7 * al.idx % 60)
                 mandar(bz, esc, al, u, a, nivel_unidad(al, k, rng), 1, cuando, asign, rng, caso, eventos)
             if (u, a) == ("BIO6-FERM", "A2"):
-                bz.mail("Nicolás Funes <nico.funes.ficticio@gmail.com>", esc.asunto(u, a),
+                bz.mail("Nicolás Funes <nico.funes.ficticio@correo.example>", esc.asunto(u, a),
                         "Hola, soy el primo de Joaquín, le mando el trabajo de él porque no tiene internet.\n\n"
                         + " ".join(T.BANCO[(u, a)]["vago"]), asign + timedelta(days=2, hours=22))
                 eventos.append(f"{u} {a}: un mail de afuera del colegio con el código de la actividad")

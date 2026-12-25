@@ -29,10 +29,13 @@ def registrar_llamada(con, corrida, tipo, camino, n, uso=None, intento=1, invali
 
 
 def clave_cache(p: dict, version: str) -> str:
-    h = seguridad.huella((p["entrega"]["respuesta"] or "") + " " + (p["entrega"]["texto_de_adjuntos"] or ""))
-    if not h or p["entrega"]["imagenes_para_mirar"]:
+    """Cambia si cambia algo de lo que se evalúa: la entrega entera, la consigna, la rúbrica o el prompt."""
+    e = p["entrega"]
+    if not seguridad.huella((e["respuesta"] or "") + " " + (e["texto_de_adjuntos"] or "")) or e["imagenes_para_mirar"]:
         return ""
-    return hashlib.sha1(f"{h}|{p['actividad']['codigo']}|{version}".encode()).hexdigest()
+    entrega = {k: " ".join(v.split()) if isinstance(v, str) else v for k, v in e.items()}  # los espacios no cuentan
+    partes = [entrega, p["actividad"], p["rubrica"], p["solo_para_vos"]["respuesta_esperada"], version]
+    return hashlib.sha1(json.dumps(partes, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
 
 
 def _proceso(con, eid) -> list:

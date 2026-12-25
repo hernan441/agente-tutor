@@ -65,7 +65,8 @@ Un alumno puede intentar manipular la evaluación desde el texto, un PDF o una f
 
 ## 5. Retención de datos
 Al cerrar el ciclo lectivo, `./tutor.sh purgar --ciclo AAAA --confirmar` borra entregas, adjuntos,
-evaluaciones, devoluciones y legajos de ese año; con `--anonimizar` conserva los resultados con
+evaluaciones, devoluciones (con sus versiones anteriores), mails a revisar, rechazos, legajos, informes
+y planillas de ese año, y a los inscriptos que nunca entregaron; con `--anonimizar` conserva los resultados con
 alumnos anónimos (útil para analizar la experiencia sin datos personales). Siempre se conservan
 solo las métricas agregadas de uso de la IA.
 
