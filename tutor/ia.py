@@ -3,8 +3,10 @@
 import hashlib
 import json
 import re
+import shutil
 import subprocess
 import time
+from pathlib import Path
 
 
 def _extraer_json(texto: str, abre: str = "["):
@@ -26,6 +28,14 @@ def version_prompt(cfg) -> str:
     return hashlib.sha1(_system_prompt(cfg).encode()).hexdigest()[:10]
 
 
+def binario(cfg) -> str:
+    """Ruta del CLI. Un servicio de systemd no tiene ~/.local/bin en el PATH: se busca ahí también."""
+    ruta = shutil.which(cfg.claude_bin) or shutil.which(cfg.claude_bin, path=str(Path.home() / ".local" / "bin"))
+    if not ruta:
+        raise RuntimeError(f"no encuentro el programa de la IA ({cfg.claude_bin}): revisá claude_bin en config.toml")
+    return ruta
+
+
 def llamar(cfg, prompt: str, abre: str = "[", con_imagenes: bool = False, modelo: str | None = None,
            agente: str = "tutor") -> tuple[object, dict]:
     """Devuelve (json_respuesta, uso). La IA corre encerrada:
@@ -34,11 +44,11 @@ def llamar(cfg, prompt: str, abre: str = "[", con_imagenes: bool = False, modelo
     de imágenes: no puede leer la base, los legajos ni la configuración."""
     cache = cfg.datos / "cache"
     cache.mkdir(parents=True, exist_ok=True)
-    cmd = [cfg.claude_bin, "-p", "--restricted", "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}',
+    cmd = [binario(cfg), "-p", "--restricted", "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}',
            "--tools", "Read" if con_imagenes else "", "--model", modelo or cfg.modelo_rapido,
            "--system-prompt", _system_prompt(cfg, agente), "--output-format", "json", prompt]
     t0 = time.monotonic()
-    r = subprocess.run(cmd, capture_output=True, text=True, cwd=cache, timeout=1800)
+    r = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, cwd=cache, timeout=1800)
     ms = int((time.monotonic() - t0) * 1000)
     if r.returncode:
         raise RuntimeError(f"claude falló: {(r.stderr or r.stdout)[-500:]}")

@@ -74,13 +74,19 @@ def correr(cfg, ruta_casos: Path, modelo: str | None = None) -> Path:
                            c["unidad"], c["actividad"], c.get("respuesta", ""), c.get("uso_ia", ""), c.get("autoevaluacion", "")))
         mapa[cur.lastrowid] = c["caso_id"]
     con.commit()
-    resultados, uso_total, filas_md = {}, {"costo": 0.0}, []
+    resultados, uso_total, fallidas = {}, {"costo": 0.0}, []
     for codigo in sorted({c["unidad"] for c in casos}):
         u = unidades.buscar(cfg.unidades, codigo)
         filas = con.execute("SELECT * FROM entregas WHERE unidad=?", (codigo,)).fetchall()
         r = motor.evaluar_entregas(cfg_eval, con, u, filas, "eval-" + datetime.now().isoformat(timespec="seconds"),
                                    guardar_cache=False)
         uso_total["costo"] += r["uso"]["costo"]
+        fallidas += r["fallidas"]
+        if r["corte_tope"]:
+            fallidas.append((None, f"se alcanzó el tope de US$ {cfg.tope_usd_corrida:.2f}"))
+    if fallidas:  # una comparación incompleta engaña: mejor un error claro que un informe vacío
+        cfg.datos = original_datos
+        raise SystemExit(f"No se pudo comparar: fallaron {len(fallidas)} casos. {fallidas[0][1]}")
     for eid, caso in mapa.items():
         resultados[caso] = {e["criterio"]: e["nivel"] for e in con.execute(
             "SELECT criterio, nivel FROM evaluaciones WHERE entrega_id=?", (eid,))}

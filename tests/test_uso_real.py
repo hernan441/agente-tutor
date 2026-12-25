@@ -2,6 +2,7 @@
 
 import copy
 import os
+import shutil
 import time
 from datetime import datetime
 from email.message import EmailMessage
@@ -9,7 +10,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from tutor import buzon, cli, config, db, motor, seguridad, sync, unidades
+from tutor import buzon, cli, config, db, evals, ia, motor, seguridad, sync, unidades
 
 SALUDO = "Hola profe, le mando el trabajo adjunto. Muchas gracias, saludos."
 
@@ -116,3 +117,32 @@ def test_purgar_no_deja_rastros(cfg, con, extra):
     volcado = "\n".join(db.conectar(cfg.db).iterdump())
     assert "@ejemplo.edu" not in volcado and "Hola" not in volcado
     assert [p.name for p in inf.iterdir()] == ["BIO6-ALIM_2027-04-01.md"]  # lo de otro año no se toca
+
+
+# ---------- IA desde el servicio del panel ----------
+
+def test_encuentra_claude_sin_local_bin_en_el_path(cfg, tmp_path, monkeypatch):
+    b = tmp_path / ".local" / "bin" / "claude"
+    b.parent.mkdir(parents=True)
+    b.write_text("#!/bin/sh\n")
+    b.chmod(0o755)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("PATH", "/nada")
+    cfg.claude_bin = "claude"
+    assert ia.binario(cfg) == str(b)
+    shutil.rmtree(b.parent)
+    with pytest.raises(RuntimeError, match="no encuentro"):
+        ia.binario(cfg)
+
+
+def test_comparacion_con_fallas_es_error_y_no_un_informe_vacio(cfg, tmp_path, monkeypatch):
+    casos = tmp_path / "casos.csv"
+    casos.write_text("caso_id,unidad,actividad,nombre,respuesta,uso_ia,autoevaluacion,docente_C1\n"
+                     "1,BIO6-ALIM,A1,Ana,Elegí la polenta porque es de maíz y puede ser transgénico,,,Logrado\n", encoding="utf-8")
+    def rota(*a, **k):
+        raise RuntimeError("no encuentro el programa de la IA")
+    monkeypatch.setattr(ia, "evaluar", rota)
+    antes = set((cfg.raiz / "evals" / "resultados").glob("*.md"))
+    with pytest.raises(SystemExit, match="No se pudo comparar"):
+        evals.correr(cfg, casos)
+    assert set((cfg.raiz / "evals" / "resultados").glob("*.md")) == antes
